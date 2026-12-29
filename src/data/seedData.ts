@@ -5,9 +5,9 @@ import type { AppState, ShippingMethodId } from '../types/supermart';
 // IMAGE PATH HELPER
 // ------------------------------------------------------
 
+
 const image = (filename: string): string => {
-  const baseUrl = import.meta.env.BASE_URL || '/';
-  return `${baseUrl.replace(/\/?$/, '/')}src/assets/images/${filename}`;
+  return `${import.meta.env.BASE_URL}src/assets/images/${filename}`;
 };
 
 // ------------------------------------------------------

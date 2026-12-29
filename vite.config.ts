@@ -3,71 +3,69 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { defineConfig } from 'vite';
 
-export default defineConfig(() => {
-  return {
-    // GitHub Pages repository path
-    base: '/supermart/',
+const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
-    plugins: [
-      react(),
-      tailwindcss(),
+export default defineConfig({
+  // GitHub Pages repository path
+  base: '/supermart/',
 
-      // Copies src/assets into dist/
-      {
-        name: 'copy-unbundled-src-assets',
-        apply: 'build',
+  plugins: [
+    react(),
+    tailwindcss(),
 
-        closeBundle(error?: Error): void {
-          if (error) {
-            return;
-          }
+    // Copy src/assets into dist/src/assets
+    {
+      name: 'copy-unbundled-src-assets',
+      apply: 'build',
 
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(
-            distDir,
-            'src/assets'
-          );
+      closeBundle() {
+        const distDir = path.resolve(rootDir, 'dist');
+        const srcAssets = path.resolve(rootDir, 'src/assets');
+        const distAssets = path.resolve(
+          distDir,
+          'src/assets'
+        );
 
-          if (
-            fs.existsSync(distDir) &&
-            fs.existsSync(srcAssets)
-          ) {
-            fs.cpSync(srcAssets, distAssets, {
-              recursive: true,
-              force: true,
-            });
-          }
-        },
+        if (fs.existsSync(srcAssets)) {
+          fs.mkdirSync(distAssets, { recursive: true });
+
+          fs.cpSync(srcAssets, distAssets, {
+            recursive: true,
+            force: true,
+          });
+
+          console.log('Successfully copied src/assets to dist/src/assets');
+        }
       },
+    },
+  ],
+
+  optimizeDeps: {
+    include: [
+      'react',
+      'react-dom',
+      'react-dom/client',
+      'lucide-react',
     ],
+  },
 
-    optimizeDeps: {
-      include: [
-        'react',
-        'react-dom',
-        'react-dom/client',
-        'lucide-react',
-      ],
+  resolve: {
+    dedupe: ['react', 'react-dom'],
+
+    alias: {
+      '@': rootDir,
     },
+  },
 
-    resolve: {
-      dedupe: ['react', 'react-dom'],
+  server: {
+    hmr: process.env.DISABLE_HMR !== 'true',
 
-      alias: {
-        '@': path.resolve(__dirname, '.'),
-      },
-    },
-
-    server: {
-      hmr: process.env.DISABLE_HMR !== 'true',
-
-      watch:
-        process.env.DISABLE_HMR === 'true'
-          ? null
-          : {},
-    },
-  };
+    watch:
+      process.env.DISABLE_HMR === 'true'
+        ? null
+        : {},
+  },
 });
