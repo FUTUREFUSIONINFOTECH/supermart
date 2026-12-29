@@ -67,6 +67,9 @@ const resolveImageSrc = (src?: string): string => {
 
 
 
+// Public logo asset. Vite adds the /supermart/ base path on GitHub Pages.
+const SUPERMART_LOGO_URL = `${import.meta.env.BASE_URL}assets/aistudio/supermartlogo.jpeg`;
+
 const ORDER_STEPS = [
   'Placed',
   'Confirmed',
@@ -317,8 +320,8 @@ export function CustomerWebsite() {
           className="flex items-center gap-2.5 shrink-0"
         >
           <img
-            src={`${import.meta.env.BASE_URL}assets/aistudio/supermartlogo.jpeg`}
-            alt="SuperMart 360 logo"
+            src={SUPERMART_LOGO_URL}
+            alt="SuperMart"
             className="h-11 w-11 shrink-0 rounded-xl object-contain"
             width={44}
             height={44}
@@ -1571,7 +1574,7 @@ export function CustomerWebsite() {
             <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
               <div>
                 <h3 className="text-[15px] font-bold">Tax Invoice · {invoiceOrder.orderNumber}</h3>
-                <p className="text-[11px] text-neutral-500">SuperMart 360 · GSTIN 29AABCS1429B1Z5</p>
+                <p className="text-[11px] text-neutral-500">SuperMart · GSTIN 29AABCS1429B1Z5</p>
               </div>
               <button onClick={() => setInvoiceOrder(null)}><X className="h-5 w-5 text-neutral-400" /></button>
             </div>

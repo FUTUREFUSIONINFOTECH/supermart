@@ -77,7 +77,7 @@ export function ThermalReceiptModal({ bill, onClose }: ThermalReceiptModalProps)
             }`}
           >
             <div className="text-center border-b border-dashed border-neutral-400 pb-2.5">
-              <p className="text-[15px] font-bold tracking-tight">SUPERMART 360</p>
+              <p className="text-[15px] font-bold tracking-tight">SuperMart</p>
               <p className="text-[9.5px] text-neutral-600">12th Main, Indiranagar, Bengaluru</p>
               <p className="text-[9.5px] text-neutral-600">GSTIN: 29AABCS1429B1Z5</p>
               <p className="mt-1 text-[9.5px] font-bold tracking-wider uppercase text-neutral-800">
@@ -205,7 +205,7 @@ export function ThermalReceiptModal({ bill, onClose }: ThermalReceiptModalProps)
                 {bill.invoiceNumber}
               </span>
               <p className="pt-1 text-center text-[9.5px] text-neutral-600 leading-snug">
-                Thank you for shopping at SuperMart 360.
+                Thank you for shopping at SuperMart.
                 <br />
                 Exchange within 7 days with original bill.
               </p>

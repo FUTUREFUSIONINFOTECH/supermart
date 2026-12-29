@@ -20,7 +20,7 @@ export function getCategoryShort(id: string, fallback: string, lang: AppLang): s
 
 export const T = {
   en: {
-    brand: 'SuperMart 360',
+    brand: 'SuperMart',
     expressStrip: 'Express 30–45 min delivery',
     freeAbove: 'Free above',
     products: 'products',

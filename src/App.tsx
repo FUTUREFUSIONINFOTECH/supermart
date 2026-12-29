@@ -54,7 +54,7 @@ function ShowcaseShell() {
               S
             </span>
             <span className="font-display text-[15px] font-extrabold tracking-tight text-neutral-900 whitespace-nowrap">
-              {lang === 'ta' ? 'சூப்பர்மார்ட் 360' : 'SuperMart 360'}
+              {lang === 'ta' ? 'சூப்பர்மார்ட் 360' : 'SuperMart'}
             </span>
           </div>
 

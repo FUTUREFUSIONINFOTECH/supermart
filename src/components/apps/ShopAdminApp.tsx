@@ -354,7 +354,7 @@ export function ShopAdminApp() {
               S
             </span>
             <div className="min-w-0">
-              <p className="font-display text-[14px] font-bold leading-none truncate">SuperMart 360</p>
+              <p className="font-display text-[14px] font-bold leading-none truncate">SuperMart</p>
               <p className="mt-1 text-[10.5px] text-emerald-200/75 truncate">Enterprise Admin Suite</p>
             </div>
           </div>
