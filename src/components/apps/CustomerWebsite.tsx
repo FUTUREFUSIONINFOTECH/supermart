@@ -34,12 +34,37 @@ import { ProductPhoto } from '../ui/ProductPhoto';
   * Resolve local image paths using Vite's base URL.
   * Keeps absolute, data and blob URLs unchanged.
   */
-const resolveImageSrc = (src?: string) => {
+
+/**
+ * Resolve local image paths safely for GitHub Pages.
+ * Prevents duplicate /supermart/ prefixes.
+ * Keeps external, data and blob URLs unchanged.
+ */
+const resolveImageSrc = (src?: string): string => {
   if (!src) return '';
-  if (/^(https?:\/\/|data:|blob:)/i.test(src)) return src;
+
+  if (/^(https?:\/\/|data:|blob:)/i.test(src)) {
+    return src;
+  }
+
   const baseUrl = import.meta.env.BASE_URL || '/';
-  return `${baseUrl.replace(/\/?$/, '/')}${src.replace(/^\/+/, '')}`;
+  const base = baseUrl.replace(/\/+$/, '');
+  const cleanPath = src.replace(/^\/+/, '');
+  const basePath = base.replace(/^\/+/, '');
+
+  // Already contains the GitHub Pages base path
+  if (
+    basePath &&
+    (cleanPath === basePath ||
+      cleanPath.startsWith(`${basePath}/`))
+  ) {
+    return `/${cleanPath}`;
+  }
+
+  // Add the base path exactly once
+  return `${base}/${cleanPath}`;
 };
+
 
 
 const ORDER_STEPS = [
