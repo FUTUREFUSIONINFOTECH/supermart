@@ -29,6 +29,22 @@ import { getCategoryName, getCategoryShort, T } from '../../data/i18n';
 import { Order, Product, ShippingMethodId } from '../../types/supermart';
 import { ProductPhoto } from '../ui/ProductPhoto';
 
+/**
+ * Resolve local image paths against Vite's deployment base URL.
+ * This supports both root hosting and GitHub Pages sub-path hosting.
+ */
+const resolveImageSrc = (src?: string) => {
+  if (!src) return '';
+
+  // Do not modify absolute URLs, data URLs, or blob URLs.
+  if (/^(https?:\/\/|data:|blob:)/i.test(src)) {
+    return src;
+  }
+
+  const baseUrl = import.meta.env.BASE_URL || '/';
+  return `${baseUrl.replace(/\/?$/, '/')}${src.replace(/^\/+/, '')}`;
+};
+
 type AppTab = 'home' | 'categories' | 'cart' | 'orders' | 'account';
 
 const ORDER_STEPS = [
@@ -303,7 +319,7 @@ export function CustomerApp() {
                         }}
                         className="flex flex-1 items-center gap-2.5 min-w-0 text-left"
                       >
-                        <ProductPhoto src={p.imageUrl} crop={p.imageCrop} alt={p.name} className="h-12 w-12 rounded-lg shrink-0" />
+                        <ProductPhoto src={resolveImageSrc(p.imageUrl)} crop={p.imageCrop} alt={p.name} className="h-12 w-12 rounded-lg shrink-0" />
                         <div className="min-w-0">
                           <p className="truncate text-[12.5px] font-semibold text-neutral-900">{p.name}</p>
                           <p className="text-[11px] text-neutral-500 tabular-nums">{v.label} · ₹{v.sellingPrice}</p>
@@ -323,7 +339,7 @@ export function CustomerApp() {
           </div>
         ) : activeProduct ? (
           <div className="bg-white min-h-full pb-6">
-            <ProductPhoto src={activeProduct.imageUrl} crop={activeProduct.imageCrop} alt={activeProduct.name} className="aspect-[4/3] w-full" />
+            <ProductPhoto src={resolveImageSrc(activeProduct.imageUrl)} crop={activeProduct.imageCrop} alt={activeProduct.name} className="aspect-[4/3] w-full" />
             <div className="p-4 space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -451,7 +467,7 @@ export function CustomerApp() {
               <div className="absolute inset-y-0 right-0 w-[52%]">
                 <div className="grid h-full grid-cols-1">
                   <img
-                    src={IMG.tomato}
+                    src={resolveImageSrc(IMG.tomato)}
                     alt="Fresh tomatoes"
                     className="h-full w-full object-cover"
                     referrerPolicy="no-referrer"
@@ -499,7 +515,7 @@ export function CustomerApp() {
                     }}
                     className="w-[76px] shrink-0 overflow-hidden rounded-xl border border-neutral-200 bg-white text-center transition-colors hover:border-[var(--brand-border)]"
                   >
-                    <ProductPhoto src={cat.imageUrl} crop={cat.imageCrop} alt={cat.shortName} className="h-14 w-full" />
+                    <ProductPhoto src={resolveImageSrc(cat.imageUrl)} crop={cat.imageCrop} alt={cat.shortName} className="h-14 w-full" />
                     <span className="block truncate px-1 py-1.5 text-[10px] font-semibold text-neutral-800">
                       {getCategoryShort(cat.id, cat.shortName, lang)}
                     </span>
@@ -539,7 +555,7 @@ export function CustomerApp() {
                           </span>
                         )}
                         <button onClick={() => { setActiveProduct(p); setActiveVariantId(v.id); }} className="text-left">
-                          <ProductPhoto src={p.imageUrl} crop={p.imageCrop} alt={p.name} className="aspect-[4/3] w-full" />
+                          <ProductPhoto src={resolveImageSrc(p.imageUrl)} crop={p.imageCrop} alt={p.name} className="aspect-[4/3] w-full" />
                           <div className="px-2 pt-1.5">
                             <p className="line-clamp-1 text-[11.5px] font-semibold text-neutral-900">{p.name}</p>
                             <p className="text-[10px] text-neutral-500">{v.label}</p>
@@ -589,7 +605,7 @@ export function CustomerApp() {
                         : 'border-transparent text-neutral-600 hover:bg-neutral-50'
                     }`}
                   >
-                    <ProductPhoto src={cat.imageUrl} crop={cat.imageCrop} alt={cat.shortName} className="h-11 w-full rounded-lg" />
+                    <ProductPhoto src={resolveImageSrc(cat.imageUrl)} crop={cat.imageCrop} alt={cat.shortName} className="h-11 w-full rounded-lg" />
                     <span className="mt-0.5 block text-[9.5px] font-semibold leading-tight line-clamp-2">
                       {getCategoryShort(cat.id, cat.shortName, lang)}
                     </span>
@@ -608,7 +624,7 @@ export function CustomerApp() {
                   return (
                     <div key={p.id} className="flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white">
                       <button onClick={() => { setActiveProduct(p); setActiveVariantId(v.id); }} className="text-left">
-                        <ProductPhoto src={p.imageUrl} crop={p.imageCrop} alt={p.name} className="aspect-square w-full" />
+                        <ProductPhoto src={resolveImageSrc(p.imageUrl)} crop={p.imageCrop} alt={p.name} className="aspect-square w-full" />
                         <div className="p-1.5">
                           <p className="line-clamp-1 text-[11px] font-semibold text-neutral-900">{p.name}</p>
                           <p className="text-[9.5px] text-neutral-500">{v.label}</p>
@@ -656,7 +672,7 @@ export function CustomerApp() {
                 <div className="space-y-2">
                   {cartLines.map((l) => (
                     <div key={l.variantId} className="flex items-center gap-2.5 rounded-xl border border-neutral-200 bg-white p-2">
-                      <ProductPhoto src={l.product.imageUrl} crop={l.product.imageCrop} alt={l.product.name} className="h-11 w-11 rounded-lg shrink-0" />
+                      <ProductPhoto src={resolveImageSrc(l.product.imageUrl)} crop={l.product.imageCrop} alt={l.product.name} className="h-11 w-11 rounded-lg shrink-0" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[12px] font-semibold text-neutral-900">{l.product.name}</p>
                         <p className="text-[10.5px] text-neutral-500 tabular-nums">{l.variant.label} · ₹{l.variant.sellingPrice}</p>
@@ -860,7 +876,7 @@ export function CustomerApp() {
                 </div>
                 <div className="mt-2 flex items-center gap-1.5">
                   {o.items.slice(0, 3).map((it) => (
-                    <ProductPhoto key={it.variantId} src={it.imageUrl} crop={it.imageCrop} alt={it.name} className="h-8 w-8 rounded-md" />
+                    <ProductPhoto key={it.variantId} src={resolveImageSrc(it.imageUrl)} crop={it.imageCrop} alt={it.name} className="h-8 w-8 rounded-md" />
                   ))}
                   <span className="ml-auto flex items-center gap-1 text-[10.5px] text-neutral-500">
                     {o.status === 'Delivered' ? (

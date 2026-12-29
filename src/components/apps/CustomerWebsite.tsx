@@ -30,6 +30,18 @@ import { getCategoryName, getCategoryShort, T } from '../../data/i18n';
 import { Order, Product, ShippingMethodId } from '../../types/supermart';
 import { ProductPhoto } from '../ui/ProductPhoto';
 
+ /**
+  * Resolve local image paths using Vite's base URL.
+  * Keeps absolute, data and blob URLs unchanged.
+  */
+const resolveImageSrc = (src?: string) => {
+  if (!src) return '';
+  if (/^(https?:\/\/|data:|blob:)/i.test(src)) return src;
+  const baseUrl = import.meta.env.BASE_URL || '/';
+  return `${baseUrl.replace(/\/?$/, '/')}${src.replace(/^\/+/, '')}`;
+};
+
+
 const ORDER_STEPS = [
   'Placed',
   'Confirmed',
@@ -365,7 +377,7 @@ export function CustomerWebsite() {
                         className="flex w-full items-center gap-3 px-3.5 py-2 text-left hover:bg-[#f6f8f6]"
                       >
                         <ProductPhoto
-                          src={p.imageUrl}
+                          src={resolveImageSrc(p.imageUrl)}
                           crop={p.imageCrop}
                           alt={p.name}
                           className="h-10 w-10 rounded-lg shrink-0"
@@ -512,8 +524,8 @@ export function CustomerWebsite() {
                   </div>
                   <div className="relative min-h-[200px] overflow-hidden">
                     <div className="grid h-full grid-cols-2">
-                      <img src={IMG.tomato} alt="Fresh farm tomatoes" className="h-full w-full object-cover" />
-                      <img src={IMG.mango} alt="Fresh ripe mangoes" className="h-full w-full object-cover" />
+                      <img src={resolveImageSrc(IMG.tomato)} alt="Fresh farm tomatoes" className="h-full w-full object-cover" />
+                      <img src={resolveImageSrc(IMG.mango)} alt="Fresh ripe mangoes" className="h-full w-full object-cover" />
                     </div>
                     {/* Soft directional fade blending imagery seamlessly into banner background */}
                     <div
@@ -556,7 +568,7 @@ export function CustomerWebsite() {
                       }`}
                     >
                       <ProductPhoto
-                        src={cat.imageUrl}
+                        src={resolveImageSrc(cat.imageUrl)}
                         crop={cat.imageCrop}
                         bgTint="#f5f6f7"
                         alt={cat.name}
@@ -730,7 +742,7 @@ export function CustomerWebsite() {
                               className="block w-full"
                             >
                               <ProductPhoto
-                                src={p.imageUrl}
+                                src={resolveImageSrc(p.imageUrl)}
                                 crop={p.imageCrop}
                                 bgTint={p.bgTint}
                                 alt={p.name}
@@ -859,7 +871,7 @@ export function CustomerWebsite() {
                   const v = p.variants[0];
                   return (
                     <div key={p.id} className="overflow-hidden rounded-xl border border-neutral-200 bg-white flex flex-col">
-                      <ProductPhoto src={p.imageUrl} crop={p.imageCrop} alt={p.name} className="aspect-[4/3] w-full" />
+                      <ProductPhoto src={resolveImageSrc(p.imageUrl)} crop={p.imageCrop} alt={p.name} className="aspect-[4/3] w-full" />
                       <div className="p-3 flex flex-1 flex-col">
                         <p className="text-[13px] font-bold line-clamp-1">{p.name}</p>
                         <p className="text-[11px] text-neutral-500">{v.label} · ₹{v.sellingPrice}</p>
@@ -921,7 +933,7 @@ export function CustomerWebsite() {
                           {o.items.slice(0, 3).map((it) => (
                             <ProductPhoto
                               key={it.variantId}
-                              src={it.imageUrl}
+                              src={resolveImageSrc(it.imageUrl)}
                               crop={it.imageCrop}
                               alt={it.name}
                               className="h-12 w-12 rounded-lg ring-2 ring-white"
@@ -1043,7 +1055,7 @@ export function CustomerWebsite() {
                   <h4 className="text-[13px] font-bold">Items ({liveTrackingOrder.items.length})</h4>
                   {liveTrackingOrder.items.map((it) => (
                     <div key={it.variantId} className="flex items-center gap-3">
-                      <ProductPhoto src={it.imageUrl} crop={it.imageCrop} alt={it.name} className="h-11 w-11 rounded-lg border border-neutral-100 shrink-0" />
+                      <ProductPhoto src={resolveImageSrc(it.imageUrl)} crop={it.imageCrop} alt={it.name} className="h-11 w-11 rounded-lg border border-neutral-100 shrink-0" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[12.5px] font-semibold">{it.name}</p>
                         <p className="text-[11px] text-neutral-500">{it.quantity} × {it.variantLabel}</p>
@@ -1206,7 +1218,7 @@ export function CustomerWebsite() {
       {selectedProduct && (
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/45 p-6">
           <div className="grid w-full max-w-2xl grid-cols-1 md:grid-cols-[1fr_1.15fr] overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <ProductPhoto src={selectedProduct.imageUrl} crop={selectedProduct.imageCrop} bgTint={selectedProduct.bgTint} alt={selectedProduct.name} className="h-full min-h-[280px] w-full" />
+            <ProductPhoto src={resolveImageSrc(selectedProduct.imageUrl)} crop={selectedProduct.imageCrop} bgTint={selectedProduct.bgTint} alt={selectedProduct.name} className="h-full min-h-[280px] w-full" />
             <div className="flex flex-col p-6">
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -1308,7 +1320,7 @@ export function CustomerWebsite() {
                   <div className="space-y-2.5">
                     {cartLines.map((l) => (
                       <div key={l.variantId} className="flex items-center gap-3 border-b border-neutral-100 pb-2.5">
-                        <ProductPhoto src={l.product.imageUrl} crop={l.product.imageCrop} alt={l.product.name} className="h-12 w-12 rounded-lg shrink-0" />
+                        <ProductPhoto src={resolveImageSrc(l.product.imageUrl)} crop={l.product.imageCrop} alt={l.product.name} className="h-12 w-12 rounded-lg shrink-0" />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-[12.5px] font-bold">{l.product.name}</p>
                           <p className="text-[11px] text-neutral-500 tabular-nums">

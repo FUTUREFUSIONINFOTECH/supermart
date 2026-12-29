@@ -1,3 +1,4 @@
+
 export type DemoViewMode =
   | 'customer-web'
   | 'customer-app'
@@ -23,6 +24,20 @@ export type PaymentStatus = 'Paid' | 'Pending Collection' | 'Failed' | 'Refunded
 export type SettlementStatus = 'Pending' | 'Settled' | 'Not Applicable';
 
 export type ShippingMethodId = 'express' | 'standard' | 'scheduled' | 'pickup';
+
+export interface ShippingOption {
+  id: ShippingMethodId;
+  label: string;
+  description: string;
+  baseFee: number;
+  freeAbove: number;
+}
+
+export interface StudioGalleryItem {
+  id: string;
+  name: string;
+  imageUrl: string;
+}
 
 export type StockMovementType =
   | 'Opening'

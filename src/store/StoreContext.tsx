@@ -183,15 +183,62 @@ interface StoreContextValue {
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
-function loadInitialState(): AppState {
+// Access browser storage safely. This also prevents crashes in preview/SSR environments.
+function getStorageItem(key: string): string | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return INITIAL_STATE;
-    const parsed = JSON.parse(raw) as AppState;
-    if (!parsed || !Array.isArray(parsed.products) || !Array.isArray(parsed.customers)) {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function setStorageItem(key: string, value: string): boolean {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return false;
+    window.localStorage.setItem(key, value);
+    return true;
+  } catch {
+    // localStorage can fail when the browser quota is exceeded, especially
+    // when product photos are stored as Base64 data URLs.
+    return false;
+  }
+}
+
+function removeStorageItem(key: string): void {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore unavailable browser storage.
+  }
+}
+
+function loadInitialState(): AppState {
+  const raw = getStorageItem(STORAGE_KEY);
+  if (!raw) return INITIAL_STATE;
+
+  try {
+    const parsed = JSON.parse(raw) as Partial<AppState>;
+
+    // Validate the essential collections, then merge defaults so newly added
+    // fields in later app versions do not become undefined in older saved data.
+    if (
+      !parsed ||
+      !Array.isArray(parsed.products) ||
+      !Array.isArray(parsed.customers)
+    ) {
       return INITIAL_STATE;
     }
-    return parsed;
+
+    return {
+      ...INITIAL_STATE,
+      ...parsed,
+      // Keep user-created image URLs/data URLs exactly as saved.
+      products: parsed.products,
+      customers: parsed.customers,
+    } as AppState;
   } catch {
     return INITIAL_STATE;
   }
@@ -200,21 +247,13 @@ function loadInitialState(): AppState {
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AppState>(loadInitialState);
   const [lang, setLangState] = useState<AppLang>(() => {
-    try {
-      const saved = localStorage.getItem(LANG_STORAGE_KEY);
-      return saved === 'ta' ? 'ta' : 'en';
-    } catch {
-      return 'en';
-    }
+    const saved = getStorageItem(LANG_STORAGE_KEY);
+    return saved === 'ta' ? 'ta' : 'en';
   });
   const [theme, setThemeState] = useState<AppThemeId>(() => {
-    try {
-      const saved = localStorage.getItem(THEME_STORAGE_KEY);
-      if (saved === 'forest' || saved === 'teal' || saved === 'cobalt' || saved === 'terracotta') {
-        return saved;
-      }
-    } catch {
-      // Ignore storage errors
+    const saved = getStorageItem(THEME_STORAGE_KEY);
+    if (saved === 'forest' || saved === 'teal' || saved === 'cobalt' || saved === 'terracotta') {
+      return saved;
     }
     return 'forest';
   });
@@ -226,27 +265,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const setTheme = (next: AppThemeId) => {
     setThemeState(next);
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      // Ignore storage errors
-    }
+    setStorageItem(THEME_STORAGE_KEY, next);
   };
 
   const setLang = (next: AppLang) => {
     setLangState(next);
-    try {
-      localStorage.setItem(LANG_STORAGE_KEY, next);
-    } catch {
-      // Ignore storage errors
-    }
+    setStorageItem(LANG_STORAGE_KEY, next);
   };
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Ignore quota errors
+    const saved = setStorageItem(STORAGE_KEY, JSON.stringify(state));
+
+    if (!saved) {
+      setToast({
+        id: Date.now(),
+        text: 'Could not save changes. Browser storage may be full; large uploaded images can exceed the local storage limit.',
+        tone: 'error',
+      });
     }
   }, [state]);
 
@@ -289,7 +324,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     state.customers.find((c) => c.id === state.activeCustomerId) ?? state.customers[0];
 
   const resetDemo = () => {
-    localStorage.removeItem(STORAGE_KEY);
+    removeStorageItem(STORAGE_KEY);
     setState(INITIAL_STATE);
     notify('Demo reset to full 38-product catalogue', 'info');
   };
