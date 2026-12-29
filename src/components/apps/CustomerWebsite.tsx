@@ -317,7 +317,7 @@ export function CustomerWebsite() {
           className="flex items-center gap-2.5 shrink-0"
         >
           <img
-            src={`${import.meta.env.BASE_URL}assets/aistudio/supermart-logo.webp`}
+            src={`${import.meta.env.BASE_URL}assets/aistudio/supermartlogo.jpeg`}
             alt="SuperMart 360 logo"
             className="h-11 w-11 shrink-0 rounded-xl object-contain"
             width={44}
