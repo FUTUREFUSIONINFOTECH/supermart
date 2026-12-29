@@ -1,0 +1,6 @@
+{
+  "name": "SuperMart 360",
+  "description": "Interactive multi-device showcase demo for SuperMart 360 combining Customer App & Website, Shop Admin, Desktop & Touch POS, and Delivery Partner App with unified live inventory.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
