@@ -316,9 +316,16 @@ export function CustomerWebsite() {
           }}
           className="flex items-center gap-2.5 shrink-0"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--brand)] font-display text-[15px] font-extrabold text-white transition-colors">
-            S
-          </span>
+          <img
+            src={`${import.meta.env.BASE_URL}assets/aistudio/supermart-logo.webp`}
+            alt="SuperMart 360 logo"
+            className="h-11 w-11 shrink-0 rounded-xl object-contain"
+            width={44}
+            height={44}
+            onError={(event) => {
+              console.error('SuperMart logo failed to load:', event.currentTarget.src);
+            }}
+          />
           <div className="text-left leading-none">
             <span className="block font-display text-[15.5px] font-extrabold tracking-tight text-neutral-900">
               {t.brand}
