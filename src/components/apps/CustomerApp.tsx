@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock,
+  Eye,
   Heart,
   Home,
   LayoutGrid,
@@ -82,6 +83,7 @@ export function CustomerApp() {
     updateCartQty,
     toggleWishlist,
     placeCustomerOrder,
+    updateOrderStatus,
     cancelOrder,
     reorderToCart,
     availableStock,
@@ -424,6 +426,51 @@ export function CustomerApp() {
                 </div>
               )}
             </div>
+            {/* Ordered Products Breakdown */}
+            <div className="rounded-2xl border border-neutral-200 bg-white p-3.5 space-y-2.5">
+              <p className="text-[12px] font-bold text-neutral-900">
+                Ordered Items ({activeOrder.items.length} · {activeOrder.items.reduce((s, it) => s + it.quantity, 0)} qty)
+              </p>
+              <div className="divide-y divide-neutral-100">
+                {activeOrder.items.map((it) => (
+                  <div key={it.variantId} className="flex items-center gap-2.5 py-2">
+                    <ProductPhoto
+                      src={resolveImageSrc(it.imageUrl)}
+                      crop={it.imageCrop}
+                      alt={it.name}
+                      className="h-11 w-11 rounded-lg border border-neutral-100 shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[12px] font-bold text-neutral-900">{it.name}</p>
+                      <p className="text-[10.5px] text-neutral-500">
+                        {it.quantity} × {it.variantLabel} (₹{it.unitPrice})
+                      </p>
+                    </div>
+                    <span className="text-[12px] font-extrabold text-neutral-900 tabular-nums">
+                      ₹{it.lineTotal}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="rounded-xl bg-neutral-50 p-2.5 text-[11px] space-y-1 tabular-nums">
+                <div className="flex justify-between text-neutral-600"><span>Subtotal</span><span>₹{activeOrder.subtotal}</span></div>
+                {activeOrder.discount > 0 && (
+                  <div className="flex justify-between font-semibold text-[var(--brand)]">
+                    <span>Discount {activeOrder.couponCode ? `(${activeOrder.couponCode})` : ''}</span>
+                    <span>-₹{activeOrder.discount}</span>
+                  </div>
+                )}
+                <div className="flex justify-between text-neutral-600"><span>GST Tax</span><span>₹{activeOrder.taxTotal}</span></div>
+                <div className="flex justify-between text-neutral-600"><span>Delivery</span><span>{activeOrder.deliveryFee === 0 ? 'FREE' : `₹${activeOrder.deliveryFee}`}</span></div>
+                <div className="flex justify-between border-t border-neutral-200 pt-1 text-[12.5px] font-extrabold text-neutral-900">
+                  <span>Total</span><span>₹{activeOrder.grandTotal}</span>
+                </div>
+              </div>
+              <div className="text-[11px] text-neutral-500 pt-0.5">
+                <strong className="text-neutral-700">{activeOrder.address.label}:</strong> {activeOrder.address.line1}, {activeOrder.address.area} - {activeOrder.address.pincode}
+              </div>
+            </div>
+
             <div className="rounded-2xl border border-neutral-200 bg-white p-3.5 space-y-2">
               {ORDER_STEPS.map((step) => {
                 const idx = ORDER_STEPS.indexOf(activeOrder.status as (typeof ORDER_STEPS)[number]);
@@ -444,6 +491,14 @@ export function CustomerApp() {
                 );
               })}
             </div>
+            {activeOrder.status === 'Placed' && (
+              <button
+                onClick={() => updateOrderStatus(activeOrder.id, 'Confirmed', activeCustomer.name, 'Confirmed by customer after reviewing order')}
+                className="w-full rounded-xl bg-[var(--brand)] py-2.5 text-[12.5px] font-bold text-white hover:bg-[var(--brand-hover)]"
+              >
+                Confirm & Accept Order
+              </button>
+            )}
             <div className="flex gap-2">
               <button
                 onClick={() => {
@@ -872,11 +927,16 @@ export function CustomerApp() {
         ) : tab === 'orders' ? (
           <div className="p-3.5 space-y-2.5 pb-6">
             <h3 className="font-display text-[15px] font-bold text-neutral-900">My Orders ({state.orders.length})</h3>
+            {state.orders.length === 0 && (
+              <div className="rounded-xl border border-dashed border-neutral-300 bg-white px-4 py-8 text-center text-[12px] text-neutral-500">
+                No orders yet. Add products and place an order to view items and confirm it here.
+              </div>
+            )}
             {state.orders.map((o) => (
-              <button
+              <div
                 key={o.id}
                 onClick={() => setActiveOrderId(o.id)}
-                className="w-full rounded-xl border border-neutral-200 bg-white p-3 text-left hover:border-neutral-300 transition-colors"
+                className="cursor-pointer w-full rounded-xl border border-neutral-200 bg-white p-3 text-left hover:border-[var(--brand-border)] transition-colors space-y-2"
               >
                 <div className="flex justify-between">
                   <div>
@@ -888,24 +948,27 @@ export function CustomerApp() {
                     <p className="text-[10px] text-neutral-500">{o.paymentMethod}</p>
                   </div>
                 </div>
-                <div className="mt-2 flex items-center gap-1.5">
+                <div className="flex flex-wrap gap-1">
+                  {o.items.slice(0, 3).map((it) => (
+                    <span key={it.variantId} className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] text-neutral-700">
+                      {it.name} <strong className="text-[var(--brand)]">×{it.quantity}</strong>
+                    </span>
+                  ))}
+                  {o.items.length > 3 && (
+                    <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-semibold text-neutral-500">
+                      +{o.items.length - 3} more
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-1.5 pt-0.5">
                   {o.items.slice(0, 3).map((it) => (
                     <ProductPhoto key={it.variantId} src={resolveImageSrc(it.imageUrl)} crop={it.imageCrop} alt={it.name} className="h-8 w-8 rounded-md" />
                   ))}
-                  <span className="ml-auto flex items-center gap-1 text-[10.5px] text-neutral-500">
-                    {o.status === 'Delivered' ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[var(--brand)]" />
-                    ) : (
-                      <Clock className="h-3.5 w-3.5 text-neutral-500" />
-                    )}
-                    {o.status !== 'Delivered' && o.status !== 'Cancelled' ? (
-                      <span className="font-mono font-bold text-[var(--brand)]">OTP {o.otpCode}</span>
-                    ) : (
-                      'View'
-                    )}
+                  <span className="ml-auto inline-flex items-center gap-1 rounded-lg bg-[var(--brand-soft)] px-2.5 py-1 text-[10.5px] font-bold text-[var(--brand)]">
+                    <Eye className="h-3 w-3" /> View Order
                   </span>
                 </div>
-              </button>
+              </div>
             ))}
           </div>
         ) : (

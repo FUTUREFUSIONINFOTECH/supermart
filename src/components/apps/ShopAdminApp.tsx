@@ -45,6 +45,7 @@ import {
   Category,
   DeliveryPartner,
   ImageCrop,
+  Order,
   PosBill,
   Product,
   ProductVariant,
@@ -124,6 +125,7 @@ export function ShopAdminApp() {
   const [posModeFilter, setPosModeFilter] = useState<'all' | 'Barcode POS' | 'Touch POS'>('all');
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
   const [reprintBill, setReprintBill] = useState<PosBill | null>(null);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
   // Product modal
   const [productModalOpen, setProductModalOpen] = useState(false);
@@ -343,6 +345,7 @@ export function ShopAdminApp() {
 
   const liveVariantProduct = variantProduct ? state.products.find((p) => p.id === variantProduct.id) ?? variantProduct : null;
   const liveHistoryPartner = historyPartner ? state.partners.find((p) => p.id === historyPartner.id) ?? historyPartner : null;
+  const liveSelectedOrder = selectedOrder ? state.orders.find((o) => o.id === selectedOrder.id) ?? selectedOrder : null;
 
   return (
     <div className="relative flex h-full bg-[#f4f6f4] text-[#141916]">
@@ -599,23 +602,52 @@ export function ShopAdminApp() {
                 ))}
               </div>
               <div className="space-y-3">
+                {filteredOrders.length === 0 && (
+                  <div className="rounded-xl border border-dashed border-neutral-300 bg-white px-6 py-10 text-center text-[13px] text-neutral-500">
+                    No online orders yet for this filter. Place an order from Customer Web or Customer App to inspect items and accept/cancel here.
+                  </div>
+                )}
                 {filteredOrders.map((o) => {
                   const assigned = state.partners.find((p) => p.id === o.assignedPartnerId);
+                  const totalUnits = o.items.reduce((s, it) => s + it.quantity, 0);
                   return (
                     <div key={o.id} className="rounded-xl border border-neutral-200 bg-white p-4 space-y-3">
                       <div className="flex flex-wrap justify-between gap-4">
-                        <div className="flex items-center gap-3">
-                          <div className="flex -space-x-2">
+                        <div className="flex items-start gap-3 min-w-0 flex-1">
+                          <div className="flex -space-x-2 shrink-0">
                             {o.items.slice(0, 3).map((it) => (
-                              <ProductPhoto key={it.variantId} src={it.imageUrl} crop={it.imageCrop} alt={it.name} className="h-11 w-11 rounded-lg ring-2 ring-white" />
+                              <ProductPhoto key={it.variantId} src={it.imageUrl} crop={it.imageCrop} alt={it.name} className="h-12 w-12 rounded-lg ring-2 ring-white" />
                             ))}
                           </div>
-                          <div>
-                            <p className="text-[14px] font-bold"><span className="font-mono text-[#145339]">{o.orderNumber}</span> · {o.customerName}</p>
-                            <p className="text-[11.5px] text-neutral-500">{o.address.line1}, {o.address.area} · {o.deliverySlot}</p>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[14px] font-bold">
+                              <span className="font-mono text-[#145339]">{o.orderNumber}</span> · {o.customerName}
+                              <span className="ml-2 rounded bg-neutral-100 px-1.5 py-0.5 text-[10.5px] font-semibold text-neutral-600 tabular-nums">
+                                {o.items.length} item{o.items.length === 1 ? '' : 's'} ({totalUnits} qty)
+                              </span>
+                            </p>
+                            <p className="text-[11.5px] text-neutral-500">{o.customerPhone} · {o.address.line1}, {o.address.area} · {o.deliverySlot}</p>
+                            {/* Ordered products preview */}
+                            <div className="mt-2 flex flex-wrap gap-1.5">
+                              {o.items.slice(0, 4).map((it) => (
+                                <span
+                                  key={it.variantId}
+                                  className="inline-flex items-center gap-1 rounded-md border border-neutral-200 bg-[#f7faf8] px-2 py-0.5 text-[11px] font-medium text-neutral-800"
+                                >
+                                  <span className="truncate max-w-[160px]">{it.name}</span>
+                                  <span className="text-neutral-500">({it.variantLabel})</span>
+                                  <span className="font-bold text-[#145339]">×{it.quantity}</span>
+                                </span>
+                              ))}
+                              {o.items.length > 4 && (
+                                <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-600">
+                                  +{o.items.length - 4} more
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </div>
-                        <div className="text-right tabular-nums">
+                        <div className="text-right tabular-nums shrink-0">
                           <p className="text-[15px] font-extrabold">₹{o.grandTotal}</p>
                           <p className="text-[11px] text-neutral-500">{o.paymentMethod} · {o.paymentStatus}</p>
                         </div>
@@ -623,9 +655,15 @@ export function ShopAdminApp() {
                       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-2.5 text-[12px]">
                         <span>Status: <strong>{o.status}</strong>{assigned ? ` · Rider: ${assigned.name}` : ''}</span>
                         <div className="flex flex-wrap gap-2">
-                          {o.status === 'Placed' && <button onClick={() => updateOrderStatus(o.id, 'Confirmed', 'Meenakshi R')} className="rounded-lg bg-[#145339] px-3 py-1.5 font-semibold text-white">Accept</button>}
-                          {o.status === 'Confirmed' && <button onClick={() => updateOrderStatus(o.id, 'Preparing', 'Karthik M')} className="rounded-lg bg-[#145339] px-3 py-1.5 font-semibold text-white">Prepare</button>}
-                          {o.status === 'Preparing' && <button onClick={() => updateOrderStatus(o.id, 'Packed', 'Karthik M')} className="rounded-lg bg-[#145339] px-3 py-1.5 font-semibold text-white">Mark Packed</button>}
+                          <button
+                            onClick={() => setSelectedOrder(o)}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 font-semibold text-neutral-800 hover:bg-neutral-50"
+                          >
+                            <Eye className="h-3.5 w-3.5" /> View Order
+                          </button>
+                          {o.status === 'Placed' && <button onClick={() => updateOrderStatus(o.id, 'Confirmed', 'Store Manager')} className="rounded-lg bg-[#145339] px-3 py-1.5 font-semibold text-white hover:bg-[#0e3d29]">Accept</button>}
+                          {o.status === 'Confirmed' && <button onClick={() => updateOrderStatus(o.id, 'Preparing', 'Store Manager')} className="rounded-lg bg-[#145339] px-3 py-1.5 font-semibold text-white">Prepare</button>}
+                          {o.status === 'Preparing' && <button onClick={() => updateOrderStatus(o.id, 'Packed', 'Store Manager')} className="rounded-lg bg-[#145339] px-3 py-1.5 font-semibold text-white">Mark Packed</button>}
                           {o.status === 'Packed' && (
                             <select defaultValue="" onChange={(e) => e.target.value && assignDeliveryPartner(o.id, e.target.value)} className="rounded-lg border border-[#145339] bg-[#eef5f1] px-3 py-1.5 font-semibold">
                               <option value="">Assign Delivery Boy...</option>
@@ -633,7 +671,7 @@ export function ShopAdminApp() {
                             </select>
                           )}
                           {['Placed', 'Confirmed', 'Preparing'].includes(o.status) && (
-                            <button onClick={() => cancelOrder(o.id, 'Cancelled by admin', 'Store Manager')} className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 font-semibold text-rose-700">Cancel</button>
+                            <button onClick={() => cancelOrder(o.id, 'Cancelled by admin', 'Store Manager')} className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 font-semibold text-rose-700 hover:bg-rose-100">Cancel</button>
                           )}
                         </div>
                       </div>
@@ -1181,6 +1219,193 @@ export function ShopAdminApp() {
               <button type="submit" className="rounded-lg bg-[#145339] px-5 py-2 text-[12px] font-bold text-white">Create</button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Admin Order Details Modal */}
+      {liveSelectedOrder && (
+        <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]">
+          <div className="flex max-h-[92%] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div className="flex shrink-0 items-center justify-between border-b border-neutral-200 bg-[#f7faf8] px-5 py-3.5">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[14px] font-bold text-[#145339]">{liveSelectedOrder.orderNumber}</span>
+                  <span className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
+                    liveSelectedOrder.status === 'Cancelled'
+                      ? 'bg-rose-100 text-rose-700'
+                      : liveSelectedOrder.status === 'Delivered'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-amber-100 text-amber-800'
+                  }`}>
+                    {liveSelectedOrder.status}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-[11.5px] text-neutral-500">
+                  Placed {new Date(liveSelectedOrder.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })} · {liveSelectedOrder.deliverySlot}
+                </p>
+              </div>
+              <button
+                onClick={() => setSelectedOrder(null)}
+                className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-200/70 hover:text-neutral-800"
+                aria-label="Close order details"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="device-scroll flex-1 overflow-y-auto p-5 space-y-4">
+              {/* Customer & Address */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px]">
+                <div className="rounded-xl border border-neutral-200 p-3 space-y-0.5">
+                  <p className="text-[10.5px] font-bold uppercase tracking-wider text-neutral-400">Customer</p>
+                  <p className="font-bold text-neutral-900">{liveSelectedOrder.customerName}</p>
+                  <p className="text-neutral-600">{liveSelectedOrder.customerPhone}</p>
+                  <p className="text-neutral-500">
+                    {liveSelectedOrder.paymentMethod} · <span className="font-semibold text-neutral-700">{liveSelectedOrder.paymentStatus}</span>
+                  </p>
+                </div>
+                <div className="rounded-xl border border-neutral-200 p-3 space-y-0.5">
+                  <p className="text-[10.5px] font-bold uppercase tracking-wider text-neutral-400">Delivery Address</p>
+                  <p className="font-semibold text-neutral-900">{liveSelectedOrder.address.label} · {liveSelectedOrder.address.recipient}</p>
+                  <p className="text-neutral-600">{liveSelectedOrder.address.line1}</p>
+                  <p className="text-neutral-500">{liveSelectedOrder.address.area} - {liveSelectedOrder.address.pincode}</p>
+                </div>
+              </div>
+
+              {liveSelectedOrder.note && (
+                <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] text-amber-900">
+                  <strong>Customer Note:</strong> {liveSelectedOrder.note}
+                </div>
+              )}
+
+              {/* Ordered Products Table */}
+              <div className="overflow-hidden rounded-xl border border-neutral-200">
+                <div className="bg-neutral-50 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-neutral-500 border-b border-neutral-200 flex justify-between">
+                  <span>Ordered Products ({liveSelectedOrder.items.length})</span>
+                  <span>Qty · {liveSelectedOrder.items.reduce((s, it) => s + it.quantity, 0)}</span>
+                </div>
+                <div className="divide-y divide-neutral-100">
+                  {liveSelectedOrder.items.map((it) => (
+                    <div key={it.variantId} className="flex items-center gap-3 px-4 py-2.5 text-[12.5px]">
+                      <ProductPhoto src={it.imageUrl} crop={it.imageCrop} alt={it.name} className="h-12 w-12 rounded-lg border border-neutral-200 shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <p className="font-bold text-neutral-900 truncate">{it.name}</p>
+                        <p className="text-[11px] text-neutral-500">
+                          Pack: <strong>{it.variantLabel}</strong> · SKU: <span className="font-mono">{it.sku}</span> · GST {it.taxRate}%
+                        </p>
+                      </div>
+                      <div className="text-right tabular-nums shrink-0">
+                        <p className="text-[11.5px] text-neutral-600">
+                          {it.quantity} × ₹{it.unitPrice}
+                          {it.mrp > it.unitPrice && <span className="ml-1 line-through text-neutral-400">₹{it.mrp}</span>}
+                        </p>
+                        <p className="font-extrabold text-neutral-900">₹{it.lineTotal}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Bill Summary */}
+              <div className="rounded-xl border border-neutral-200 bg-neutral-50/70 p-4 text-[12.5px] space-y-1.5 tabular-nums">
+                <div className="flex justify-between text-neutral-600">
+                  <span>Items Subtotal</span>
+                  <span>₹{liveSelectedOrder.subtotal}</span>
+                </div>
+                {liveSelectedOrder.discount > 0 && (
+                  <div className="flex justify-between font-semibold text-emerald-700">
+                    <span>Discount {liveSelectedOrder.couponCode ? `(${liveSelectedOrder.couponCode})` : ''}</span>
+                    <span>-₹{liveSelectedOrder.discount}</span>
+                  </div>
+                )}
+                <div className="flex justify-between text-neutral-600">
+                  <span>GST Tax</span>
+                  <span>₹{liveSelectedOrder.taxTotal}</span>
+                </div>
+                <div className="flex justify-between text-neutral-600">
+                  <span>Delivery Fee</span>
+                  <span>{liveSelectedOrder.deliveryFee === 0 ? 'FREE' : `₹${liveSelectedOrder.deliveryFee}`}</span>
+                </div>
+                <div className="flex justify-between border-t border-neutral-200 pt-2 text-[15px] font-extrabold text-neutral-900">
+                  <span>Grand Total</span>
+                  <span>₹{liveSelectedOrder.grandTotal}</span>
+                </div>
+              </div>
+
+              {/* Timeline Events */}
+              {liveSelectedOrder.events.length > 0 && (
+                <div className="space-y-1.5">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">Order History</p>
+                  <div className="space-y-1.5 border-l-2 border-neutral-200 pl-3 text-[11.5px]">
+                    {liveSelectedOrder.events.map((ev, i) => (
+                      <div key={i}>
+                        <p className="font-semibold text-neutral-800">{ev.status} <span className="font-normal text-neutral-500">· {ev.actor}</span></p>
+                        <p className="text-neutral-500">{ev.note} ({new Date(ev.timestamp).toLocaleTimeString('en-IN', { timeStyle: 'short' })})</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Footer Actions */}
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-neutral-200 bg-white px-5 py-3">
+              <button
+                onClick={() => setSelectedOrder(null)}
+                className="rounded-lg border border-neutral-300 px-4 py-2 text-[12px] font-semibold text-neutral-700 hover:bg-neutral-50"
+              >
+                Close
+              </button>
+              <div className="flex flex-wrap gap-2">
+                {['Placed', 'Confirmed', 'Preparing'].includes(liveSelectedOrder.status) && (
+                  <button
+                    onClick={() => {
+                      cancelOrder(liveSelectedOrder.id, 'Cancelled after item review by admin', 'Store Manager');
+                    }}
+                    className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-[12px] font-bold text-rose-700 hover:bg-rose-100"
+                  >
+                    Cancel Order
+                  </button>
+                )}
+                {liveSelectedOrder.status === 'Placed' && (
+                  <button
+                    onClick={() => updateOrderStatus(liveSelectedOrder.id, 'Confirmed', 'Store Manager', 'Items verified and accepted by admin')}
+                    className="rounded-lg bg-[#145339] px-5 py-2 text-[12px] font-bold text-white hover:bg-[#0e3d29]"
+                  >
+                    Accept Order
+                  </button>
+                )}
+                {liveSelectedOrder.status === 'Confirmed' && (
+                  <button
+                    onClick={() => updateOrderStatus(liveSelectedOrder.id, 'Preparing', 'Store Manager')}
+                    className="rounded-lg bg-[#145339] px-5 py-2 text-[12px] font-bold text-white"
+                  >
+                    Start Preparing
+                  </button>
+                )}
+                {liveSelectedOrder.status === 'Preparing' && (
+                  <button
+                    onClick={() => updateOrderStatus(liveSelectedOrder.id, 'Packed', 'Store Manager')}
+                    className="rounded-lg bg-[#145339] px-5 py-2 text-[12px] font-bold text-white"
+                  >
+                    Mark Packed
+                  </button>
+                )}
+                {liveSelectedOrder.status === 'Packed' && (
+                  <select
+                    defaultValue=""
+                    onChange={(e) => e.target.value && assignDeliveryPartner(liveSelectedOrder.id, e.target.value)}
+                    className="rounded-lg border border-[#145339] bg-[#eef5f1] px-3 py-2 text-[12px] font-semibold"
+                  >
+                    <option value="">Assign Delivery Boy...</option>
+                    {state.partners.filter((p) => p.active).map((p) => (
+                      <option key={p.id} value={p.id}>{p.name} ({p.username})</option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
