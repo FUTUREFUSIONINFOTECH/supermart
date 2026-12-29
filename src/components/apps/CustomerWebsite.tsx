@@ -25,7 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import { useStore } from '../../store/StoreContext';
-import { IMG, SHIPPING_OPTIONS } from '../../data/seedData';
+import { IMG, SHIPPING_OPTIONS, SUPERMART_LOGO_URL } from '../../data/seedData';
 import { getCategoryName, getCategoryShort, T } from '../../data/i18n';
 import { Order, Product, ShippingMethodId } from '../../types/supermart';
 import { ProductPhoto } from '../ui/ProductPhoto';
@@ -67,8 +67,6 @@ const resolveImageSrc = (src?: string): string => {
 
 
 
-// Public logo asset. Vite adds the /supermart/ base path on GitHub Pages.
-const SUPERMART_LOGO_URL = `${import.meta.env.BASE_URL}assets/aistudio/supermartlogo.jpeg`;
 
 const ORDER_STEPS = [
   'Placed',
@@ -319,16 +317,18 @@ export function CustomerWebsite() {
           }}
           className="flex items-center gap-2.5 shrink-0"
         >
-          <img
-            src={SUPERMART_LOGO_URL}
-            alt="SuperMart"
-            className="h-11 w-11 shrink-0 rounded-xl object-contain"
-            width={44}
-            height={44}
-            onError={(event) => {
-              console.error('SuperMart logo failed to load:', event.currentTarget.src);
-            }}
-          />
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-neutral-200 bg-white p-0.5 shadow-xs">
+            <img
+              src={SUPERMART_LOGO_URL}
+              alt="SuperMart"
+              className="h-full w-full object-contain"
+              width={48}
+              height={48}
+              onError={(event) => {
+                console.error('SuperMart logo failed to load:', event.currentTarget.src);
+              }}
+            />
+          </span>
           <div className="text-left leading-none">
             <span className="block font-display text-[15.5px] font-extrabold tracking-tight text-neutral-900">
               {t.brand}
@@ -1556,8 +1556,11 @@ export function CustomerWebsite() {
             }}
             className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl space-y-4"
           >
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-[17px] font-bold">Customer Sign In</h3>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <img src={SUPERMART_LOGO_URL} alt="SuperMart" className="h-10 w-10 rounded-lg border border-neutral-200 bg-white object-contain p-0.5" />
+                <h3 className="font-display text-[17px] font-bold">Customer Sign In</h3>
+              </div>
               <button type="button" onClick={() => setLoginModal(false)}><X className="h-5 w-5 text-neutral-400" /></button>
             </div>
             <input required value={loginInput} onChange={(e) => setLoginInput(e.target.value)} placeholder="Mobile number or email" className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-[13px]" />
@@ -1572,9 +1575,12 @@ export function CustomerWebsite() {
         <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
-              <div>
-                <h3 className="text-[15px] font-bold">Tax Invoice · {invoiceOrder.orderNumber}</h3>
-                <p className="text-[11px] text-neutral-500">SuperMart · GSTIN 29AABCS1429B1Z5</p>
+              <div className="flex items-center gap-2.5">
+                <img src={SUPERMART_LOGO_URL} alt="SuperMart" className="h-10 w-10 rounded-lg border border-neutral-200 bg-white object-contain p-0.5" />
+                <div>
+                  <h3 className="text-[15px] font-bold">Tax Invoice · {invoiceOrder.orderNumber}</h3>
+                  <p className="text-[11px] text-neutral-500">SuperMart · GSTIN 29AABCS1429B1Z5</p>
+                </div>
               </div>
               <button onClick={() => setInvoiceOrder(null)}><X className="h-5 w-5 text-neutral-400" /></button>
             </div>

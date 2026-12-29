@@ -12,6 +12,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 import { StoreProvider, THEME_OPTIONS, useStore } from './store/StoreContext';
+import { FUTURE_FUSION_LOGO_URL, SUPERMART_LOGO_URL } from './data/seedData';
 import { DemoViewMode } from './types/supermart';
 import { DesktopMonitor, MobileFrame } from './components/frames/DeviceFrames';
 import { CustomerWebsite } from './components/apps/CustomerWebsite';
@@ -48,14 +49,23 @@ function ShowcaseShell() {
       {/* Clean 3-Zone Top Switcher Bar */}
       <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white">
         <div className="mx-auto flex max-w-[1520px] items-center justify-between gap-4 px-5 py-2.5">
-          {/* Left: Brand Wordmark */}
+          {/* Left: Brand Logo & Wordmark */}
           <div className="flex items-center gap-2.5 shrink-0">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand)] font-display text-[14px] font-extrabold text-white transition-colors">
-              S
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-neutral-200 bg-white p-0.5 shadow-xs">
+              <img
+                src={SUPERMART_LOGO_URL}
+                alt="SuperMart logo"
+                className="h-full w-full object-contain"
+              />
             </span>
-            <span className="font-display text-[15px] font-extrabold tracking-tight text-neutral-900 whitespace-nowrap">
-              {lang === 'ta' ? 'சூப்பர்மார்ட் 360' : 'SuperMart'}
-            </span>
+            <div className="leading-tight">
+              <span className="block font-display text-[15px] font-extrabold tracking-tight text-neutral-900 whitespace-nowrap">
+                {lang === 'ta' ? 'சூப்பர்மார்ட் 360' : 'SuperMart'}
+              </span>
+              <span className="hidden sm:block text-[10.5px] font-medium text-neutral-500 whitespace-nowrap">
+                Shop Smart... Live Better...
+              </span>
+            </div>
           </div>
 
           {/* Center: 6 Separate Standalone Screen Tabs */}
@@ -220,50 +230,20 @@ function ShowcaseShell() {
       {/* Future Fusion Info Tech Contact & Branding Footer */}
       <footer className="border-t border-black/10 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-4 px-5 py-3.5">
-          {/* Custom Blue-Cyan Interlocking FF Brand Mark */}
-          <div className="flex items-center gap-3">
-            <svg
-              viewBox="0 0 64 56"
-              className="h-10 w-11 shrink-0"
-              aria-label="Future Fusion Info Tech logo"
-            >
-              <defs>
-                <linearGradient id="ffGradA" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#00d2ff" />
-                  <stop offset="55%" stopColor="#0052d4" />
-                  <stop offset="100%" stopColor="#002b99" />
-                </linearGradient>
-                <linearGradient id="ffGradB" x1="0%" y1="100%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#0039a6" />
-                  <stop offset="55%" stopColor="#0066ff" />
-                  <stop offset="100%" stopColor="#00e1ff" />
-                </linearGradient>
-              </defs>
-              {/* Left sweeping F stroke */}
-              <path
-                d="M 8 10 C 8 5, 16 3, 28 3 L 28 11 C 20 11, 15 13, 15 20 C 15 27, 22 33, 29 41 L 24 49 C 12 37, 4 27, 4 17 C 4 13, 6 11, 8 10 Z"
-                fill="url(#ffGradA)"
-              />
-              {/* Right interlocking F ribbon */}
-              <path
-                d="M 33 15 C 33 7, 42 3, 56 3 L 56 12 C 46 12, 41 15, 41 21 L 41 37 C 41 47, 34 53, 25 53 C 20 53, 17 51, 15 48 L 23 43 C 25 45, 29 46, 31 43 C 33 41, 33 38, 33 35 L 33 15 Z"
-                fill="url(#ffGradB)"
-              />
-              {/* Center connecting bridge */}
-              <path
-                d="M 14 28 C 19 22, 29 20, 48 20 L 45 28 C 30 28, 22 29, 17 34 Z"
-                fill="url(#ffGradA)"
-              />
-            </svg>
-            <div className="border-l-2 border-[#0052d4] pl-3 leading-none">
-              <p className="font-display text-[14px] font-extrabold tracking-tight text-[#0039a6] uppercase">
-                Future Fusion Info Tech
-              </p>
-              <p className="mt-1 text-[11px] font-medium tracking-wide text-[#0052d4]">
-                connecting ideas...
-              </p>
-            </div>
-          </div>
+          {/* Future Fusion Info Tech Official Logo */}
+          <a
+            href="https://futurefusioninfotech.com/"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center shrink-0 rounded-lg bg-white px-1 py-0.5"
+            aria-label="Future Fusion Info Tech"
+          >
+            <img
+              src={FUTURE_FUSION_LOGO_URL}
+              alt="Future Fusion Info Tech — connecting ideas..."
+              className="h-12 w-auto max-w-[260px] object-contain"
+            />
+          </a>
 
           {/* Clickable Contact Links */}
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] font-semibold text-neutral-700">

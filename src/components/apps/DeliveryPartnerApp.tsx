@@ -23,9 +23,8 @@ import {
   XAxis,
 } from 'recharts';
 import { useStore } from '../../store/StoreContext';
+import { SUPERMART_LOGO_URL } from '../../data/seedData';
 import { ProductPhoto } from '../ui/ProductPhoto';
-
-const SUPERMART_LOGO_URL = `${import.meta.env.BASE_URL}assets/aistudio/supermartlogo.jpeg`;
 
 type PartnerTab = 'tasks' | 'history' | 'earnings' | 'profile';
 
@@ -66,11 +65,11 @@ export function DeliveryPartnerApp() {
     return (
       <div className="flex flex-1 min-h-0 flex-col bg-[#0f2419] text-white">
         <div className="flex flex-1 flex-col justify-center px-5 py-6 overflow-y-auto device-scroll">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-white shadow-sm">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border border-white/20 bg-white shadow-md">
             <img
               src={SUPERMART_LOGO_URL}
               alt="SuperMart logo"
-              className="h-full w-full object-contain p-1"
+              className="h-full w-full object-contain p-1.5"
             />
           </div>
           <h2 className="mt-3 text-center font-display text-[20px] font-extrabold tracking-tight">
@@ -198,11 +197,11 @@ export function DeliveryPartnerApp() {
       <header className="shrink-0 bg-[#0f2419] px-4 py-3 text-white">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-xs">
               <img
                 src={SUPERMART_LOGO_URL}
                 alt="SuperMart logo"
-                className="h-full w-full object-contain p-0.5"
+                className="h-full w-full object-contain"
               />
             </div>
             <div className="min-w-0">

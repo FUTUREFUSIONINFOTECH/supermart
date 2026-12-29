@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Printer, X } from 'lucide-react';
 import { PosBill } from '../../types/supermart';
+import { SUPERMART_LOGO_URL } from '../../data/seedData';
 
 interface ThermalReceiptModalProps {
   bill: PosBill;
@@ -77,6 +78,11 @@ export function ThermalReceiptModal({ bill, onClose }: ThermalReceiptModalProps)
             }`}
           >
             <div className="text-center border-b border-dashed border-neutral-400 pb-2.5">
+              <img
+                src={SUPERMART_LOGO_URL}
+                alt="SuperMart logo"
+                className="mx-auto mb-1.5 h-14 w-14 object-contain"
+              />
               <p className="text-[15px] font-bold tracking-tight">SuperMart</p>
               <p className="text-[9.5px] text-neutral-600">12th Main, Indiranagar, Bengaluru</p>
               <p className="text-[9.5px] text-neutral-600">GSTIN: 29AABCS1429B1Z5</p>

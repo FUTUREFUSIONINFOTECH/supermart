@@ -1,13 +1,30 @@
-
-import type { AppState, ShippingMethodId } from '../types/supermart';
+import type {
+  AppState,
+  Product,
+  ProductVariant,
+  ShippingMethodId,
+} from '../types/supermart';
 
 // ------------------------------------------------------
-// IMAGE PATH HELPER
+// BRAND LOGO & IMAGE PATH HELPERS
 // ------------------------------------------------------
 
+const assetUrl = (relativePath: string): string => {
+  const base = import.meta.env.BASE_URL || '/';
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  return `${normalizedBase}${relativePath.replace(/^\/+/, '')}`;
+};
+
+export const SUPERMART_LOGO_URL = assetUrl(
+  'assets/aistudio/WhatsApp_Image_2026-12-29_at_12.34.04_PM_1bb4b260.jpeg'
+);
+
+export const FUTURE_FUSION_LOGO_URL = assetUrl(
+  'assets/aistudio/WhatsApp_Image_2026-12-02_at_10.43.21_AM_07f98a4f.jpeg'
+);
 
 const image = (filename: string): string => {
-  return `${import.meta.env.BASE_URL}src/assets/images/${filename}`;
+  return assetUrl(`src/assets/images/${filename}`);
 };
 
 // ------------------------------------------------------
@@ -172,11 +189,960 @@ export const STUDIO_GALLERY = [
 ];
 
 // ------------------------------------------------------
-// INITIAL APPLICATION STATE
+// DEFAULT CATALOGUE BUILDER (MIN 5 PRODUCTS PER CATEGORY)
 // ------------------------------------------------------
 
-// Starter state. Replace with your original catalogue data
-// when restoring the original 38-product demo dataset.
+interface VariantSeed {
+  label: string;
+  unit: string;
+  mrp: number;
+  price: number;
+  stock: number;
+  tax?: number;
+}
+
+interface ProductSeed {
+  id: string;
+  cat: string;
+  name: string;
+  brand: string;
+  desc: string;
+  img: string;
+  tint: string;
+  best?: boolean;
+  fresh?: boolean;
+  rating: number;
+  reviews: number;
+  tags: string[];
+  variants: VariantSeed[];
+}
+
+const makeProduct = (seed: ProductSeed, idx: number): Product => {
+  const variants: ProductVariant[] = seed.variants.map((v, vIdx) => {
+    const code = `${1000 + idx * 10 + vIdx}`;
+    return {
+      id: `${seed.id}-v${vIdx + 1}`,
+      productId: seed.id,
+      label: v.label,
+      sku: `SM-${seed.id.replace('prod-', '').toUpperCase()}-${vIdx + 1}`,
+      barcode: `89012345${code}`,
+      unit: v.unit,
+      packSize: v.label,
+      mrp: v.mrp,
+      sellingPrice: v.price,
+      costPrice: Math.round(v.price * 0.78),
+      taxRate: v.tax ?? 5,
+      onHand: v.stock,
+      reserved: 0,
+      reorderLevel: 8,
+    };
+  });
+
+  return {
+    id: seed.id,
+    categoryId: seed.cat,
+    name: seed.name,
+    brand: seed.brand,
+    description: seed.desc,
+    imageUrl: seed.img,
+    bgTint: seed.tint,
+    isBestSeller: seed.best,
+    isNewArrival: seed.fresh,
+    tags: seed.tags,
+    rating: seed.rating,
+    reviewCount: seed.reviews,
+    active: true,
+    variants,
+  };
+};
+
+const PRODUCT_SEEDS: ProductSeed[] = [
+  // 1. Rice & Staples (5 products)
+  {
+    id: 'prod-basmati-rice',
+    cat: 'cat-staples',
+    name: 'Royal Basmati Rice',
+    brand: 'India Gate',
+    desc: 'Long-grain aged basmati rice with rich aroma for biryani and pulao.',
+    img: IMG.rice,
+    tint: '#fef9ec',
+    best: true,
+    rating: 4.8,
+    reviews: 342,
+    tags: ['rice', 'basmati', 'staples', 'biryani'],
+    variants: [
+      { label: '1 kg', unit: 'kg', mrp: 165, price: 145, stock: 45, tax: 0 },
+      { label: '5 kg', unit: 'kg', mrp: 790, price: 699, stock: 22, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-toor-dal',
+    cat: 'cat-staples',
+    name: 'Organic Toor Dal',
+    brand: 'Tata Sampann',
+    desc: 'Unpolished protein-rich yellow pigeon peas for everyday sambar and dal.',
+    img: IMG.dal,
+    tint: '#fef8e7',
+    best: true,
+    rating: 4.7,
+    reviews: 215,
+    tags: ['dal', 'toor', 'pulses', 'protein'],
+    variants: [
+      { label: '500 g', unit: 'g', mrp: 115, price: 98, stock: 50, tax: 0 },
+      { label: '1 kg', unit: 'kg', mrp: 220, price: 189, stock: 30, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-sona-masoori',
+    cat: 'cat-staples',
+    name: 'Sona Masoori Raw Rice',
+    brand: 'SuperMart Fresh',
+    desc: 'Lightweight, fluffy South Indian daily cooking rice sourced from Karnataka farms.',
+    img: IMG.staples,
+    tint: '#fef7e6',
+    rating: 4.6,
+    reviews: 188,
+    tags: ['rice', 'sona masoori', 'staples'],
+    variants: [
+      { label: '5 kg', unit: 'kg', mrp: 360, price: 319, stock: 34, tax: 0 },
+      { label: '10 kg', unit: 'kg', mrp: 699, price: 615, stock: 16, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-whole-wheat-atta',
+    cat: 'cat-staples',
+    name: 'Whole Wheat Chakki Atta',
+    brand: 'Aashirvaad',
+    desc: 'Stone-ground whole wheat flour for soft and fluffy rotis every day.',
+    img: IMG.atta,
+    tint: '#fbf5e6',
+    best: true,
+    rating: 4.8,
+    reviews: 410,
+    tags: ['atta', 'flour', 'wheat', 'staples'],
+    variants: [
+      { label: '5 kg', unit: 'kg', mrp: 295, price: 259, stock: 40, tax: 0 },
+      { label: '10 kg', unit: 'kg', mrp: 560, price: 489, stock: 18, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-red-masoor-combo',
+    cat: 'cat-staples',
+    name: 'Chana & Moong Dal Pack',
+    brand: 'Organic Tattva',
+    desc: 'Clean, sorted daily pulses pack perfect for nutritious family meals.',
+    img: IMG.dal,
+    tint: '#fdf6e3',
+    fresh: true,
+    rating: 4.5,
+    reviews: 124,
+    tags: ['dal', 'pulses', 'moong', 'chana'],
+    variants: [
+      { label: '1 kg Pack', unit: 'kg', mrp: 195, price: 168, stock: 28, tax: 0 },
+    ],
+  },
+
+  // 2. Oil & Flour (5 products)
+  {
+    id: 'prod-groundnut-oil',
+    cat: 'cat-oil',
+    name: 'Cold-Pressed Groundnut Oil',
+    brand: 'Idhayam',
+    desc: 'Traditional wooden chekku extracted peanut oil with natural nutty aroma.',
+    img: IMG.oil,
+    tint: '#fef8e5',
+    best: true,
+    rating: 4.9,
+    reviews: 289,
+    tags: ['oil', 'groundnut', 'cooking oil'],
+    variants: [
+      { label: '1 L', unit: 'L', mrp: 245, price: 215, stock: 38, tax: 5 },
+      { label: '2 L', unit: 'L', mrp: 480, price: 419, stock: 20, tax: 5 },
+    ],
+  },
+  {
+    id: 'prod-sharbati-atta',
+    cat: 'cat-oil',
+    name: 'MP Sharbati Chakki Flour',
+    brand: 'SuperMart Select',
+    desc: 'Premium golden wheat grains stone-milled for naturally sweet, soft chapatis.',
+    img: IMG.atta,
+    tint: '#faf3e0',
+    rating: 4.7,
+    reviews: 164,
+    tags: ['flour', 'atta', 'sharbati'],
+    variants: [
+      { label: '2 kg', unit: 'kg', mrp: 165, price: 142, stock: 32, tax: 0 },
+      { label: '5 kg', unit: 'kg', mrp: 380, price: 329, stock: 19, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-sunflower-oil',
+    cat: 'cat-oil',
+    name: 'Light Sunflower Cooking Oil',
+    brand: 'Gold Winner',
+    desc: 'Refined, vitamin-enriched sunflower oil ideal for light everyday frying.',
+    img: IMG.oilFlour,
+    tint: '#fefbe8',
+    best: true,
+    rating: 4.6,
+    reviews: 302,
+    tags: ['oil', 'sunflower', 'refined'],
+    variants: [
+      { label: '1 L Pouch', unit: 'L', mrp: 160, price: 138, stock: 60, tax: 5 },
+      { label: '5 L Can', unit: 'L', mrp: 760, price: 669, stock: 14, tax: 5 },
+    ],
+  },
+  {
+    id: 'prod-coconut-oil',
+    cat: 'cat-oil',
+    name: 'Virgin Coconut Oil',
+    brand: 'KLF Nirmal',
+    desc: 'Pure cold-pressed coconut oil for South Indian cooking and wellness.',
+    img: IMG.oil,
+    tint: '#f8faf4',
+    fresh: true,
+    rating: 4.8,
+    reviews: 175,
+    tags: ['oil', 'coconut', 'virgin'],
+    variants: [
+      { label: '500 ml', unit: 'ml', mrp: 225, price: 199, stock: 26, tax: 5 },
+      { label: '1 L', unit: 'L', mrp: 420, price: 379, stock: 15, tax: 5 },
+    ],
+  },
+  {
+    id: 'prod-multigrain-flour',
+    cat: 'cat-oil',
+    name: 'Multigrain High-Fiber Flour',
+    brand: 'Pillsbury',
+    desc: 'Nutritious blend of wheat, ragi, oats, maize, barley, and chana.',
+    img: IMG.atta,
+    tint: '#f5f0e4',
+    rating: 4.6,
+    reviews: 112,
+    tags: ['flour', 'multigrain', 'healthy'],
+    variants: [
+      { label: '1 kg', unit: 'kg', mrp: 95, price: 82, stock: 42, tax: 0 },
+      { label: '5 kg', unit: 'kg', mrp: 420, price: 365, stock: 16, tax: 0 },
+    ],
+  },
+
+  // 3. Spices & Tea (5 products)
+  {
+    id: 'prod-turmeric-powder',
+    cat: 'cat-spices',
+    name: 'Pure Salem Turmeric Powder',
+    brand: 'Sakthi Masala',
+    desc: 'High-curcumin aromatic golden turmeric ground from sun-dried fingers.',
+    img: IMG.turmeric,
+    tint: '#fef6db',
+    best: true,
+    rating: 4.8,
+    reviews: 244,
+    tags: ['turmeric', 'spices', 'masala'],
+    variants: [
+      { label: '200 g', unit: 'g', mrp: 72, price: 62, stock: 48, tax: 5 },
+      { label: '500 g', unit: 'g', mrp: 168, price: 145, stock: 25, tax: 5 },
+    ],
+  },
+  {
+    id: 'prod-chilli-powder',
+    cat: 'cat-spices',
+    name: 'Guntur Red Chilli Powder',
+    brand: 'Everest',
+    desc: 'Vibrant natural red chilli powder with balanced heat and rich colour.',
+    img: IMG.chilli,
+    tint: '#fef0ed',
+    rating: 4.7,
+    reviews: 196,
+    tags: ['chilli', 'spices', 'red chilli'],
+    variants: [
+      { label: '200 g', unit: 'g', mrp: 98, price: 84, stock: 44, tax: 5 },
+      { label: '500 g', unit: 'g', mrp: 225, price: 198, stock: 22, tax: 5 },
+    ],
+  },
+  {
+    id: 'prod-assam-tea',
+    cat: 'cat-spices',
+    name: 'Classic Assam Leaf Tea',
+    brand: 'Tata Tea Gold',
+    desc: 'Rich brisk Assam CTC blended with aromatic long leaves for strong chai.',
+    img: IMG.tea,
+    tint: '#f9f2eb',
+    best: true,
+    rating: 4.8,
+    reviews: 318,
+    tags: ['tea', 'assam', 'chai'],
+    variants: [
+      { label: '250 g', unit: 'g', mrp: 165, price: 142, stock: 40, tax: 5 },
+      { label: '500 g', unit: 'g', mrp: 310, price: 269, stock: 24, tax: 5 },
+    ],
+  },
+  {
+    id: 'prod-spice-coffee',
+    cat: 'cat-spices',
+    name: 'Coorg Roast Filter Coffee',
+    brand: 'Bru Gold',
+    desc: 'Authentic South Indian 80:20 coffee-chicory roast for classic decoction.',
+    img: IMG.coffee,
+    tint: '#f4ede8',
+    rating: 4.9,
+    reviews: 274,
+    tags: ['coffee', 'filter coffee', 'beverage'],
+    variants: [
+      { label: '200 g', unit: 'g', mrp: 185, price: 159, stock: 36, tax: 5 },
+      { label: '500 g', unit: 'g', mrp: 430, price: 375, stock: 18, tax: 5 },
+    ],
+  },
+  {
+    id: 'prod-garam-masala-box',
+    cat: 'cat-spices',
+    name: 'Whole Garam Masala Pack',
+    brand: 'Aachi',
+    desc: 'Hand-picked cardamom, cinnamon, cloves, and star anise spice combo.',
+    img: IMG.spicesTea,
+    tint: '#fcf1ea',
+    fresh: true,
+    rating: 4.6,
+    reviews: 97,
+    tags: ['masala', 'spices', 'whole spices'],
+    variants: [
+      { label: '100 g', unit: 'g', mrp: 120, price: 99, stock: 30, tax: 5 },
+      { label: '250 g', unit: 'g', mrp: 275, price: 235, stock: 16, tax: 5 },
+    ],
+  },
+
+  // 4. Fresh Vegetables (6 products)
+  {
+    id: 'prod-red-tomatoes',
+    cat: 'cat-vegetables',
+    name: 'Farm Fresh Red Tomatoes',
+    brand: 'Local Farm',
+    desc: 'Juicy vine-ripened country tomatoes picked daily for curries and salads.',
+    img: IMG.tomato,
+    tint: '#fef0ee',
+    best: true,
+    rating: 4.7,
+    reviews: 412,
+    tags: ['tomato', 'vegetables', 'fresh'],
+    variants: [
+      { label: '500 g', unit: 'g', mrp: 30, price: 22, stock: 75, tax: 0 },
+      { label: '1 kg', unit: 'kg', mrp: 56, price: 42, stock: 55, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-red-onions',
+    cat: 'cat-vegetables',
+    name: 'Nashik Red Onions',
+    brand: 'Local Farm',
+    desc: 'Crisp, tightly layered red onions with bold flavour and long shelf life.',
+    img: IMG.onion,
+    tint: '#fdf0f5',
+    best: true,
+    rating: 4.6,
+    reviews: 356,
+    tags: ['onion', 'vegetables', 'staple'],
+    variants: [
+      { label: '1 kg', unit: 'kg', mrp: 48, price: 36, stock: 80, tax: 0 },
+      { label: '2 kg', unit: 'kg', mrp: 90, price: 69, stock: 45, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-golden-potatoes',
+    cat: 'cat-vegetables',
+    name: 'Golden Farm Potatoes',
+    brand: 'Local Farm',
+    desc: 'Clean, tender new-harvest potatoes perfect for roasting and curries.',
+    img: IMG.potato,
+    tint: '#faf5e8',
+    rating: 4.5,
+    reviews: 280,
+    tags: ['potato', 'vegetables', 'root'],
+    variants: [
+      { label: '1 kg', unit: 'kg', mrp: 45, price: 35, stock: 65, tax: 0 },
+      { label: '2 kg', unit: 'kg', mrp: 86, price: 66, stock: 38, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-ooty-carrots',
+    cat: 'cat-vegetables',
+    name: 'Ooty Fresh Carrots',
+    brand: 'Nilgiris Fresh',
+    desc: 'Sweet, crunchy hill-grown orange carrots rich in vitamin A.',
+    img: IMG.carrot,
+    tint: '#fff3e8',
+    rating: 4.8,
+    reviews: 229,
+    tags: ['carrot', 'ooty', 'vegetables'],
+    variants: [
+      { label: '500 g', unit: 'g', mrp: 46, price: 38, stock: 42, tax: 0 },
+      { label: '1 kg', unit: 'kg', mrp: 88, price: 72, stock: 26, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-green-broccoli',
+    cat: 'cat-vegetables',
+    name: 'Green Broccoli Florets',
+    brand: 'HydroFresh',
+    desc: 'Crisp, pesticide-free green broccoli packed with fiber and antioxidants.',
+    img: IMG.broccoli,
+    tint: '#eef8ef',
+    fresh: true,
+    rating: 4.7,
+    reviews: 158,
+    tags: ['broccoli', 'vegetables', 'healthy'],
+    variants: [
+      { label: '250 g', unit: 'g', mrp: 65, price: 54, stock: 28, tax: 0 },
+      { label: '500 g', unit: 'g', mrp: 120, price: 99, stock: 18, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-spinach-capsicum',
+    cat: 'cat-vegetables',
+    name: 'Spinach & Capsicum Pack',
+    brand: 'Local Farm',
+    desc: 'Fresh green leafy spinach paired with crunchy sweet bell peppers.',
+    img: IMG.spinach,
+    tint: '#eef7ee',
+    rating: 4.6,
+    reviews: 134,
+    tags: ['spinach', 'capsicum', 'greens', 'vegetables'],
+    variants: [
+      { label: '1 Combo Pack', unit: 'pack', mrp: 75, price: 59, stock: 34, tax: 0 },
+    ],
+  },
+
+  // 5. Fresh Fruits (5 products)
+  {
+    id: 'prod-ripe-mangoes',
+    cat: 'cat-fruits',
+    name: 'Alphonso Ripe Mangoes',
+    brand: 'Ratnagiri Orchard',
+    desc: 'Naturally ripened sweet, aromatic seasonal mangoes hand-sorted for quality.',
+    img: IMG.mango,
+    tint: '#fff6e5',
+    best: true,
+    rating: 4.9,
+    reviews: 394,
+    tags: ['mango', 'alphonso', 'fruits'],
+    variants: [
+      { label: '1 kg', unit: 'kg', mrp: 240, price: 199, stock: 36, tax: 0 },
+      { label: '2 kg Box', unit: 'kg', mrp: 460, price: 379, stock: 18, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-red-apples',
+    cat: 'cat-fruits',
+    name: 'Kashmir Red Apples',
+    brand: 'Orchard Gold',
+    desc: 'Crisp, juicy sweet Himalayan red apples packed fresh.',
+    img: IMG.apple,
+    tint: '#fef0f0',
+    best: true,
+    rating: 4.8,
+    reviews: 276,
+    tags: ['apple', 'fruits', 'kashmir'],
+    variants: [
+      { label: '500 g', unit: 'g', mrp: 110, price: 92, stock: 40, tax: 0 },
+      { label: '1 kg', unit: 'kg', mrp: 210, price: 175, stock: 25, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-nagpur-oranges',
+    cat: 'cat-fruits',
+    name: 'Nagpur Sweet Oranges',
+    brand: 'Orchard Gold',
+    desc: 'Easy-peel tangy-sweet citrus oranges bursting with vitamin C.',
+    img: IMG.orange,
+    tint: '#fff3e6',
+    rating: 4.6,
+    reviews: 192,
+    tags: ['orange', 'citrus', 'fruits'],
+    variants: [
+      { label: '1 kg', unit: 'kg', mrp: 120, price: 98, stock: 42, tax: 0 },
+      { label: '2 kg', unit: 'kg', mrp: 230, price: 185, stock: 20, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-robusta-bananas',
+    cat: 'cat-fruits',
+    name: 'Robusta Fresh Bananas',
+    brand: 'Local Farm',
+    desc: 'Energy-packed naturally sweet bananas ideal for breakfast and smoothies.',
+    img: IMG.banana,
+    tint: '#fefbe6',
+    rating: 4.7,
+    reviews: 338,
+    tags: ['banana', 'fruits', 'daily'],
+    variants: [
+      { label: '6 pcs', unit: 'pcs', mrp: 45, price: 36, stock: 58, tax: 0 },
+      { label: '12 pcs', unit: 'pcs', mrp: 85, price: 68, stock: 34, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-green-grapes',
+    cat: 'cat-fruits',
+    name: 'Seedless Green Grapes',
+    brand: 'Nashik Farms',
+    desc: 'Crisp, sweet seedless table grapes washed and punnet-packed.',
+    img: IMG.grapes,
+    tint: '#f2f9ec',
+    fresh: true,
+    rating: 4.7,
+    reviews: 168,
+    tags: ['grapes', 'seedless', 'fruits'],
+    variants: [
+      { label: '500 g', unit: 'g', mrp: 85, price: 69, stock: 36, tax: 0 },
+      { label: '1 kg', unit: 'kg', mrp: 160, price: 129, stock: 22, tax: 0 },
+    ],
+  },
+
+  // 6. Meat & Eggs (5 products)
+  {
+    id: 'prod-curry-chicken',
+    cat: 'cat-meat',
+    name: 'Curry Cut Fresh Chicken',
+    brand: 'FreshCuts',
+    desc: 'Skinless, tender bone-in chicken cut to ideal size for homestyle curries.',
+    img: IMG.chicken,
+    tint: '#fef2f0',
+    best: true,
+    rating: 4.8,
+    reviews: 284,
+    tags: ['chicken', 'meat', 'curry cut'],
+    variants: [
+      { label: '500 g', unit: 'g', mrp: 165, price: 145, stock: 30, tax: 0 },
+      { label: '1 kg', unit: 'kg', mrp: 315, price: 279, stock: 18, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-chicken-breast',
+    cat: 'cat-meat',
+    name: 'Boneless Chicken Breast',
+    brand: 'FreshCuts',
+    desc: 'Lean high-protein chicken breast fillets ideal for grilling and stir-fries.',
+    img: IMG.chickenBreast,
+    tint: '#fff3f1',
+    best: true,
+    rating: 4.9,
+    reviews: 230,
+    tags: ['chicken', 'boneless', 'protein', 'meat'],
+    variants: [
+      { label: '500 g', unit: 'g', mrp: 220, price: 195, stock: 24, tax: 0 },
+      { label: '1 kg', unit: 'kg', mrp: 420, price: 375, stock: 14, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-brown-eggs',
+    cat: 'cat-meat',
+    name: 'Farm Fresh Brown Eggs',
+    brand: 'Eggoz',
+    desc: 'UV-sanitized nutrient-rich brown shell eggs with vibrant golden yolks.',
+    img: IMG.eggs,
+    tint: '#fbf5ee',
+    best: true,
+    rating: 4.8,
+    reviews: 342,
+    tags: ['eggs', 'brown eggs', 'protein'],
+    variants: [
+      { label: '6 pcs', unit: 'pcs', mrp: 68, price: 58, stock: 50, tax: 0 },
+      { label: '12 pcs', unit: 'pcs', mrp: 132, price: 112, stock: 32, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-chicken-eggs-combo',
+    cat: 'cat-meat',
+    name: 'Chicken & Eggs Protein Combo',
+    brand: 'FreshCuts',
+    desc: 'Value combo of 500 g curry cut chicken and a tray of 6 farm eggs.',
+    img: IMG.meatEggs,
+    tint: '#fef3ee',
+    fresh: true,
+    rating: 4.7,
+    reviews: 118,
+    tags: ['chicken', 'eggs', 'combo', 'meat'],
+    variants: [
+      { label: '1 Combo Pack', unit: 'pack', mrp: 230, price: 195, stock: 20, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-country-eggs',
+    cat: 'cat-meat',
+    name: 'Free-Range Country Eggs',
+    brand: 'Nattu Fresh',
+    desc: 'Naturally raised free-range country eggs packed fresh daily.',
+    img: IMG.eggs,
+    tint: '#f9f3ea',
+    rating: 4.7,
+    reviews: 154,
+    tags: ['eggs', 'country eggs', 'free range'],
+    variants: [
+      { label: '12 pcs', unit: 'pcs', mrp: 165, price: 145, stock: 26, tax: 0 },
+      { label: '30 pcs Tray', unit: 'pcs', mrp: 390, price: 349, stock: 12, tax: 0 },
+    ],
+  },
+
+  // 7. Seafood (5 products)
+  {
+    id: 'prod-tiger-prawns',
+    cat: 'cat-seafood',
+    name: 'Cleaned Tiger Prawns',
+    brand: 'Coastal Catch',
+    desc: 'Freshly deveined, peeled medium tiger prawns ready to cook.',
+    img: IMG.prawns,
+    tint: '#eef6fc',
+    best: true,
+    rating: 4.8,
+    reviews: 186,
+    tags: ['prawns', 'seafood', 'shrimp'],
+    variants: [
+      { label: '250 g', unit: 'g', mrp: 245, price: 215, stock: 22, tax: 0 },
+      { label: '500 g', unit: 'g', mrp: 465, price: 409, stock: 15, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-salmon-fillet',
+    cat: 'cat-seafood',
+    name: 'Atlantic Salmon Fillet',
+    brand: 'Ocean Prime',
+    desc: 'Omega-3 rich skinless salmon fillets chilled fresh for pan-searing.',
+    img: IMG.salmon,
+    tint: '#fff2ee',
+    best: true,
+    rating: 4.9,
+    reviews: 142,
+    tags: ['salmon', 'fish', 'seafood'],
+    variants: [
+      { label: '250 g', unit: 'g', mrp: 499, price: 449, stock: 14, tax: 0 },
+      { label: '500 g', unit: 'g', mrp: 950, price: 869, stock: 9, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-seafood-curry-pack',
+    cat: 'cat-seafood',
+    name: 'Coastal Seafood Platter',
+    brand: 'Coastal Catch',
+    desc: 'Freshly cleaned seasonal fish steaks and prawns combo for fish curry.',
+    img: IMG.seafood,
+    tint: '#edf5fb',
+    fresh: true,
+    rating: 4.7,
+    reviews: 109,
+    tags: ['seafood', 'fish', 'combo'],
+    variants: [
+      { label: '500 g', unit: 'g', mrp: 390, price: 345, stock: 18, tax: 0 },
+      { label: '1 kg', unit: 'kg', mrp: 750, price: 669, stock: 10, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-vanjaram-steaks',
+    cat: 'cat-seafood',
+    name: 'Vanjaram (Seer) Fish Steaks',
+    brand: 'Coastal Catch',
+    desc: 'Premium boneless center-cut seer fish slices ideal for tawa fry.',
+    img: IMG.salmon,
+    tint: '#f0f7fd',
+    rating: 4.8,
+    reviews: 164,
+    tags: ['vanjaram', 'seer fish', 'seafood'],
+    variants: [
+      { label: '500 g', unit: 'g', mrp: 580, price: 519, stock: 16, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-jumbo-prawns',
+    cat: 'cat-seafood',
+    name: 'Jumbo Sea Prawns',
+    brand: 'Ocean Prime',
+    desc: 'Succulent extra-large coastal prawns ideal for masala roast and BBQ.',
+    img: IMG.prawns,
+    tint: '#eef5fb',
+    rating: 4.8,
+    reviews: 95,
+    tags: ['prawns', 'jumbo', 'seafood'],
+    variants: [
+      { label: '500 g', unit: 'g', mrp: 540, price: 479, stock: 14, tax: 0 },
+      { label: '1 kg', unit: 'kg', mrp: 1020, price: 919, stock: 8, tax: 0 },
+    ],
+  },
+
+  // 8. Dairy & Bakery (6 products)
+  {
+    id: 'prod-fresh-milk',
+    cat: 'cat-dairy',
+    name: 'Fresh Full Cream Milk',
+    brand: 'Aavin Gold',
+    desc: 'Rich pasteurized farm-fresh full cream milk delivered chilled daily.',
+    img: IMG.milk,
+    tint: '#f0f7ff',
+    best: true,
+    rating: 4.8,
+    reviews: 520,
+    tags: ['milk', 'dairy', 'fresh'],
+    variants: [
+      { label: '500 ml', unit: 'ml', mrp: 36, price: 32, stock: 68, tax: 0 },
+      { label: '1 L', unit: 'L', mrp: 70, price: 62, stock: 45, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-wheat-bread',
+    cat: 'cat-dairy',
+    name: 'Whole Wheat Sandwich Bread',
+    brand: 'Britannia',
+    desc: 'Soft baked 100% atta bread loaf with zero added preservatives.',
+    img: IMG.bread,
+    tint: '#fbf5eb',
+    best: true,
+    rating: 4.6,
+    reviews: 248,
+    tags: ['bread', 'bakery', 'wheat'],
+    variants: [
+      { label: '400 g Loaf', unit: 'g', mrp: 55, price: 48, stock: 42, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-homestyle-curd',
+    cat: 'cat-dairy',
+    name: 'Homestyle Thick Curd',
+    brand: 'Hatsun',
+    desc: 'Creamy set dahi made from pure cow milk for cool raita and curd rice.',
+    img: IMG.curd,
+    tint: '#f6f8fb',
+    rating: 4.7,
+    reviews: 215,
+    tags: ['curd', 'dahi', 'dairy'],
+    variants: [
+      { label: '400 g Tub', unit: 'g', mrp: 48, price: 42, stock: 46, tax: 0 },
+      { label: '1 kg Tub', unit: 'kg', mrp: 108, price: 94, stock: 24, tax: 0 },
+    ],
+  },
+  {
+    id: 'prod-salted-butter',
+    cat: 'cat-dairy',
+    name: 'Classic Salted Butter',
+    brand: 'Amul',
+    desc: 'Creamy pasteurized salted table butter loved for toast and parathas.',
+    img: IMG.butter,
+    tint: '#fefae6',
+    best: true,
+    rating: 4.9,
+    reviews: 462,
+    tags: ['butter', 'amul', 'dairy'],
+    variants: [
+      { label: '100 g', unit: 'g', mrp: 60, price: 56, stock: 54, tax: 12 },
+      { label: '500 g', unit: 'g', mrp: 285, price: 268, stock: 22, tax: 12 },
+    ],
+  },
+  {
+    id: 'prod-malai-paneer',
+    cat: 'cat-dairy',
+    name: 'Fresh Malai Paneer',
+    brand: 'Milky Mist',
+    desc: 'Ultra-soft creamy cottage cheese cubes perfect for paneer butter masala.',
+    img: IMG.paneer,
+    tint: '#f8faf8',
+    rating: 4.8,
+    reviews: 286,
+    tags: ['paneer', 'dairy', 'protein'],
+    variants: [
+      { label: '200 g', unit: 'g', mrp: 115, price: 99, stock: 34, tax: 5 },
+      { label: '400 g', unit: 'g', mrp: 215, price: 189, stock: 18, tax: 5 },
+    ],
+  },
+  {
+    id: 'prod-honey-croissant',
+    cat: 'cat-dairy',
+    name: 'Butter Honey Croissants',
+    brand: 'SuperMart Bakery',
+    desc: 'Flaky golden French-style croissants glazed lightly with wild honey.',
+    img: IMG.croissant,
+    tint: '#fdf4e6',
+    fresh: true,
+    rating: 4.7,
+    reviews: 128,
+    tags: ['croissant', 'bakery', 'pastry'],
+    variants: [
+      { label: 'Pack of 2', unit: 'pcs', mrp: 110, price: 89, stock: 26, tax: 5 },
+      { label: 'Pack of 4', unit: 'pcs', mrp: 205, price: 169, stock: 14, tax: 5 },
+    ],
+  },
+
+  // 9. Coffee & Snacks (5 products)
+  {
+    id: 'prod-filter-coffee',
+    cat: 'cat-snacks',
+    name: 'South Indian Filter Coffee',
+    brand: 'Narasus',
+    desc: 'Aromatic medium-dark roast filter coffee powder for frothy morning cups.',
+    img: IMG.coffee,
+    tint: '#f4eee8',
+    best: true,
+    rating: 4.8,
+    reviews: 310,
+    tags: ['coffee', 'snacks', 'beverage'],
+    variants: [
+      { label: '200 g', unit: 'g', mrp: 155, price: 132, stock: 42, tax: 5 },
+      { label: '500 g', unit: 'g', mrp: 365, price: 315, stock: 20, tax: 5 },
+    ],
+  },
+  {
+    id: 'prod-kettle-chips',
+    cat: 'cat-snacks',
+    name: 'Sea Salt Kettle Chips',
+    brand: 'SuperMart Crunch',
+    desc: 'Thick-cut slow-cooked crispy potato chips dusted with natural sea salt.',
+    img: IMG.chips,
+    tint: '#fef8e8',
+    best: true,
+    rating: 4.6,
+    reviews: 204,
+    tags: ['chips', 'snacks', 'crispy'],
+    variants: [
+      { label: '150 g', unit: 'g', mrp: 85, price: 69, stock: 55, tax: 12 },
+    ],
+  },
+  {
+    id: 'prod-roasted-nuts',
+    cat: 'cat-snacks',
+    name: 'Roasted Mixed Dry Nuts',
+    brand: 'Happilo',
+    desc: 'Crunchy oven-roasted almonds, cashews, pistachios, and walnuts mix.',
+    img: IMG.nuts,
+    tint: '#fbf3e8',
+    rating: 4.8,
+    reviews: 178,
+    tags: ['nuts', 'dry fruits', 'healthy snacks'],
+    variants: [
+      { label: '200 g', unit: 'g', mrp: 299, price: 249, stock: 30, tax: 12 },
+      { label: '500 g', unit: 'g', mrp: 699, price: 589, stock: 16, tax: 12 },
+    ],
+  },
+  {
+    id: 'prod-oat-cookies',
+    cat: 'cat-snacks',
+    name: 'Crunchy Oat & Honey Cookies',
+    brand: 'Unibic',
+    desc: 'Wholesome rolled-oats biscuits baked golden with real blossom honey.',
+    img: IMG.cookies,
+    tint: '#faf2e6',
+    fresh: true,
+    rating: 4.6,
+    reviews: 146,
+    tags: ['cookies', 'biscuits', 'oats', 'snacks'],
+    variants: [
+      { label: '200 g', unit: 'g', mrp: 75, price: 62, stock: 48, tax: 18 },
+      { label: '400 g', unit: 'g', mrp: 140, price: 118, stock: 26, tax: 18 },
+    ],
+  },
+  {
+    id: 'prod-evening-snack-combo',
+    cat: 'cat-snacks',
+    name: 'Biscuits & Snacks Family Pack',
+    brand: 'Britannia',
+    desc: 'Assorted evening tea-time cookies, rusks, and crispy crackers combo.',
+    img: IMG.snacksBiscuits,
+    tint: '#fdf4e9',
+    rating: 4.5,
+    reviews: 115,
+    tags: ['snacks', 'biscuits', 'combo'],
+    variants: [
+      { label: 'Family Pack', unit: 'pack', mrp: 185, price: 149, stock: 32, tax: 18 },
+    ],
+  },
+
+  // 10. Household (5 products)
+  {
+    id: 'prod-dishwash-liquid',
+    cat: 'cat-household',
+    name: 'Lemon Dishwash Gel',
+    brand: 'Vim',
+    desc: 'Concentrated lime power gel that cuts tough grease with sparkling shine.',
+    img: IMG.dishwash,
+    tint: '#f1f9ed',
+    best: true,
+    rating: 4.7,
+    reviews: 268,
+    tags: ['dishwash', 'household', 'kitchen'],
+    variants: [
+      { label: '500 ml', unit: 'ml', mrp: 135, price: 115, stock: 48, tax: 18 },
+      { label: '1 L Refill', unit: 'L', mrp: 245, price: 209, stock: 28, tax: 18 },
+    ],
+  },
+  {
+    id: 'prod-laundry-detergent',
+    cat: 'cat-household',
+    name: 'Liquid Laundry Detergent',
+    brand: 'Surf Excel Matic',
+    desc: 'Deep stain-removal front & top load liquid detergent with fresh scent.',
+    img: IMG.detergent,
+    tint: '#eef4fc',
+    best: true,
+    rating: 4.8,
+    reviews: 334,
+    tags: ['detergent', 'laundry', 'household'],
+    variants: [
+      { label: '1 L Bottle', unit: 'L', mrp: 265, price: 229, stock: 36, tax: 18 },
+      { label: '2 L Refill', unit: 'L', mrp: 499, price: 429, stock: 20, tax: 18 },
+    ],
+  },
+  {
+    id: 'prod-kitchen-towels',
+    cat: 'cat-household',
+    name: 'Absorbent Kitchen Towels',
+    brand: 'Origami',
+    desc: 'Extra-thick 2-ply embossed paper towel rolls for fast kitchen cleanup.',
+    img: IMG.towels,
+    tint: '#f6f7f8',
+    rating: 4.6,
+    reviews: 152,
+    tags: ['kitchen towels', 'paper', 'household'],
+    variants: [
+      { label: '2 Rolls', unit: 'rolls', mrp: 145, price: 122, stock: 40, tax: 12 },
+      { label: '4 Rolls', unit: 'rolls', mrp: 270, price: 229, stock: 22, tax: 12 },
+    ],
+  },
+  {
+    id: 'prod-scrub-brush',
+    cat: 'cat-household',
+    name: 'Heavy-Duty Scrub Brush',
+    brand: 'Scotch-Brite',
+    desc: 'Ergonomic grip cleaning brush with firm bristles for tiles and sinks.',
+    img: IMG.brush,
+    tint: '#f2f7f5',
+    rating: 4.5,
+    reviews: 94,
+    tags: ['brush', 'cleaning', 'household'],
+    variants: [
+      { label: '1 pc', unit: 'pc', mrp: 85, price: 69, stock: 44, tax: 18 },
+      { label: '2 pcs Pack', unit: 'pcs', mrp: 160, price: 129, stock: 24, tax: 18 },
+    ],
+  },
+  {
+    id: 'prod-surface-cleaner',
+    cat: 'cat-household',
+    name: 'Disinfectant Surface Cleaner',
+    brand: 'Lizol',
+    desc: 'Citrus antibacterial floor and kitchen surface cleaner killing 99.9% germs.',
+    img: IMG.surface,
+    tint: '#eef8f6',
+    fresh: true,
+    rating: 4.7,
+    reviews: 218,
+    tags: ['surface cleaner', 'floor cleaner', 'household'],
+    variants: [
+      { label: '500 ml', unit: 'ml', mrp: 125, price: 108, stock: 45, tax: 18 },
+      { label: '1 L', unit: 'L', mrp: 225, price: 195, stock: 26, tax: 18 },
+    ],
+  },
+];
+
+const INITIAL_PRODUCTS: Product[] = PRODUCT_SEEDS.map((seed, idx) =>
+  makeProduct(seed, idx)
+);
+
+// ------------------------------------------------------
+// INITIAL APPLICATION STATE
+// ------------------------------------------------------
 
 export const INITIAL_STATE: AppState = {
   categories: [
@@ -282,18 +1248,17 @@ export const INITIAL_STATE: AppState = {
     },
   ],
 
-  // Original 38-product catalogue was not supplied.
-  products: [],
+  products: INITIAL_PRODUCTS,
 
   addresses: [
     {
       id: 'addr-demo',
       label: 'Home',
-      recipient: 'Demo Customer',
+      recipient: 'Keerthana S',
       phone: '9876543210',
-      line1: 'Main Road',
-      area: 'Salem',
-      pincode: '636001',
+      line1: '12th Main Road, Indiranagar',
+      area: 'Bengaluru',
+      pincode: '560038',
       serviceable: true,
       isDefault: true,
     },
@@ -302,15 +1267,15 @@ export const INITIAL_STATE: AppState = {
   customers: [
     {
       id: 'cust-demo',
-      name: 'Demo Customer',
+      name: 'Keerthana S',
       phone: '9876543210',
-      email: 'customer@supermart.in',
-      tier: 'Silver',
-      loyaltyPoints: 50,
-      walletBalance: 0,
-      totalOrders: 0,
-      lifetimeSpend: 0,
-      memberSince: new Date().toISOString().slice(0, 10),
+      email: 'keerthana.s@example.com',
+      tier: 'Gold',
+      loyaltyPoints: 240,
+      walletBalance: 150,
+      totalOrders: 6,
+      lifetimeSpend: 4280,
+      memberSince: '2026-06-15',
     },
   ],
 
@@ -319,32 +1284,119 @@ export const INITIAL_STATE: AppState = {
 
   coupons: [
     {
+      code: 'FRESH20',
+      title: 'Fresh Produce Offer',
+      description: 'Save ₹100 on grocery orders above ₹499',
+      discountAmount: 100,
+      minOrder: 499,
+      tag: 'FRESH',
+    },
+    {
       code: 'WELCOME50',
       title: 'Welcome Offer',
       description: 'Save ₹50 on your order',
       discountAmount: 50,
-      minOrder: 500,
+      minOrder: 300,
       tag: 'WELCOME',
     },
   ],
 
-  recentSearches: [],
-  salesTrend: [],
+  recentSearches: ['Basmati Rice', 'Fresh Milk', 'Tomatoes'],
+
+  salesTrend: [
+    { day: 'Mon', online: 8400, pos: 14200, orders: 22 },
+    { day: 'Tue', online: 9200, pos: 13800, orders: 25 },
+    { day: 'Wed', online: 11500, pos: 16400, orders: 31 },
+    { day: 'Thu', online: 10800, pos: 15100, orders: 28 },
+    { day: 'Fri', online: 13900, pos: 18600, orders: 37 },
+    { day: 'Sat', online: 16800, pos: 22400, orders: 46 },
+    { day: 'Sun', online: 15200, pos: 19800, orders: 41 },
+  ],
+
   orders: [],
   posBills: [],
   heldBills: [],
-  partners: [],
+
+  partners: [
+    {
+      id: 'dlv-arun',
+      name: 'Arun Kumar',
+      phone: '+91 98450 11223',
+      username: 'arun.dlv',
+      password: 'arun@123',
+      vehicle: 'EV Scooter',
+      vehicleNumber: 'TN 09 EV 4210',
+      available: true,
+      active: true,
+      completedDeliveries: 48,
+      avgMinutes: 26,
+      codOutstanding: 0,
+      commissionPending: 350,
+      commissionSettled: 2400,
+      pointsBalance: 480,
+    },
+    {
+      id: 'dlv-karthik',
+      name: 'Karthik M',
+      phone: '+91 98450 44556',
+      username: 'karthik.dlv',
+      password: 'karthik@123',
+      vehicle: 'Motorbike',
+      vehicleNumber: 'TN 09 BK 8812',
+      available: true,
+      active: true,
+      completedDeliveries: 31,
+      avgMinutes: 29,
+      codOutstanding: 0,
+      commissionPending: 200,
+      commissionSettled: 1550,
+      pointsBalance: 310,
+    },
+  ],
+
   stockMovements: [],
   commissions: [],
   settlements: [],
   auditLogs: [],
-  staff: [],
+
+  staff: [
+    {
+      id: 'staff-owner',
+      name: 'Praveen Kumar',
+      phone: '+91 95005 53499',
+      username: 'admin',
+      password: 'admin@123',
+      role: 'Owner / Admin',
+      permissions: 'Full Store Access, Reports, Pricing, Staff',
+      active: true,
+    },
+    {
+      id: 'staff-mgr',
+      name: 'Deepa R',
+      phone: '+91 98401 22334',
+      username: 'deepa.mgr',
+      password: 'deepa@123',
+      role: 'Store Manager',
+      permissions: 'Orders, Inventory, POS Billing, Delivery',
+      active: true,
+    },
+    {
+      id: 'staff-cashier',
+      name: 'Suresh B',
+      phone: '+91 98402 55667',
+      username: 'suresh.pos',
+      password: 'suresh@123',
+      role: 'Cashier',
+      permissions: 'POS Billing, Receipt Print',
+      active: true,
+    },
+  ],
 
   shift: {
-    isOpen: false,
-    cashierName: 'Demo Cashier',
-    cashierUsername: 'cashier',
-    openedAt: '',
+    isOpen: true,
+    cashierName: 'Suresh B',
+    cashierUsername: 'suresh.pos',
+    openedAt: new Date().toISOString(),
     openingFloat: 2000,
     cashSales: 0,
     upiSales: 0,
@@ -354,8 +1406,7 @@ export const INITIAL_STATE: AppState = {
 
   wishlist: [],
   customerCart: [],
-
-  activePartnerId: '',
+  activePartnerId: 'dlv-arun',
   partnerLoggedIn: false,
 
   commissionPerDelivery: 25,

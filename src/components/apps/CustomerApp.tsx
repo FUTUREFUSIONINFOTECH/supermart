@@ -24,12 +24,10 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useStore } from '../../store/StoreContext';
-import { IMG, SHIPPING_OPTIONS } from '../../data/seedData';
+import { IMG, SHIPPING_OPTIONS, SUPERMART_LOGO_URL } from '../../data/seedData';
 import { getCategoryName, getCategoryShort, T } from '../../data/i18n';
 import { Order, Product, ShippingMethodId } from '../../types/supermart';
 import { ProductPhoto } from '../ui/ProductPhoto';
-
-const SUPERMART_LOGO_URL = `${import.meta.env.BASE_URL}assets/aistudio/supermartlogo.jpeg`;
 
 /**
  * Resolve local image paths against Vite's deployment base URL.
@@ -245,7 +243,7 @@ export function CustomerApp() {
         ) : (
           <div className="flex items-center justify-between gap-2">
             <button onClick={() => setTab('account')} className="flex min-w-0 items-center gap-2 text-left">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-neutral-200 bg-white p-0.5 shadow-xs">
                 <img
                   src={SUPERMART_LOGO_URL}
                   alt="SuperMart logo"
@@ -921,7 +919,14 @@ export function CustomerApp() {
                 }}
                 className="rounded-2xl border border-neutral-200 bg-white p-4 space-y-3"
               >
-                <h3 className="font-display text-[16px] font-bold text-neutral-900">Sign In / Register</h3>
+                <div className="flex flex-col items-center gap-2 pb-1">
+                  <img
+                    src={SUPERMART_LOGO_URL}
+                    alt="SuperMart logo"
+                    className="h-16 w-16 rounded-2xl border border-neutral-200 bg-white object-contain p-1 shadow-xs"
+                  />
+                  <h3 className="font-display text-[16px] font-bold text-neutral-900">Sign In / Register</h3>
+                </div>
                 <input required value={loginInput} onChange={(e) => setLoginInput(e.target.value)} placeholder="Mobile or Email" className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-[12px]" />
                 <input value={loginName} onChange={(e) => setLoginName(e.target.value)} placeholder="Full Name (optional)" className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-[12px]" />
                 <button type="submit" className="w-full rounded-xl bg-[var(--brand)] py-2.5 text-[12.5px] font-bold text-white hover:bg-[var(--brand-hover)]">

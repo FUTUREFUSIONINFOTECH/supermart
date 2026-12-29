@@ -20,7 +20,7 @@ import {
 import { INITIAL_STATE, IMG, SHIPPING_OPTIONS } from '../data/seedData';
 import { AppLang } from '../data/i18n';
 
-const STORAGE_KEY = 'supermart360_demo_state_v5';
+const STORAGE_KEY = 'supermart360_demo_state_v6';
 const LANG_STORAGE_KEY = 'supermart360_lang';
 const THEME_STORAGE_KEY = 'supermart360_theme';
 
@@ -235,9 +235,12 @@ function loadInitialState(): AppState {
     return {
       ...INITIAL_STATE,
       ...parsed,
-      // Keep user-created image URLs/data URLs exactly as saved.
-      products: parsed.products,
-      customers: parsed.customers,
+      // Keep user-created image URLs/data URLs exactly as saved,
+      // and ensure default products appear if an older empty snapshot was cached.
+      products: parsed.products.length > 0 ? parsed.products : INITIAL_STATE.products,
+      customers: parsed.customers.length > 0 ? parsed.customers : INITIAL_STATE.customers,
+      partners: Array.isArray(parsed.partners) && parsed.partners.length > 0 ? parsed.partners : INITIAL_STATE.partners,
+      staff: Array.isArray(parsed.staff) && parsed.staff.length > 0 ? parsed.staff : INITIAL_STATE.staff,
     } as AppState;
   } catch {
     return INITIAL_STATE;
@@ -336,8 +339,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       (c) => c.phone.includes(clean) || c.email.toLowerCase() === clean.toLowerCase()
     );
     if (existing) {
-      setState((prev) => ({ ...prev, activeCustomerId: existing.id, customerLoggedIn: true }));
-      notify(`Welcome back, ${existing.name}`);
+      const providedName = name?.trim();
+      const displayName = providedName || existing.name;
+      setState((prev) => ({
+        ...prev,
+        customers: providedName
+          ? prev.customers.map((c) => (c.id === existing.id ? { ...c, name: providedName } : c))
+          : prev.customers,
+        activeCustomerId: existing.id,
+        customerLoggedIn: true,
+      }));
+      notify(`Welcome back, ${displayName}`);
       return;
     }
     const created: CustomerProfile = {

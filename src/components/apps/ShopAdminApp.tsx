@@ -40,7 +40,7 @@ import {
   X,
 } from 'lucide-react';
 import { useStore } from '../../store/StoreContext';
-import { IMG } from '../../data/seedData';
+import { IMG, SUPERMART_LOGO_URL } from '../../data/seedData';
 import {
   Category,
   DeliveryPartner,
@@ -350,8 +350,12 @@ export function ShopAdminApp() {
       <aside className="flex w-[228px] shrink-0 flex-col bg-[#0f2419] text-white">
         <div className="border-b border-white/10 px-4 py-3.5">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-400 text-[#0f2419] font-display text-sm font-extrabold">
-              S
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-0.5 shadow-sm">
+              <img
+                src={SUPERMART_LOGO_URL}
+                alt="SuperMart logo"
+                className="h-full w-full object-contain"
+              />
             </span>
             <div className="min-w-0">
               <p className="font-display text-[14px] font-bold leading-none truncate">SuperMart</p>
