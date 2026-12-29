@@ -25,6 +25,8 @@ import {
 import { useStore } from '../../store/StoreContext';
 import { ProductPhoto } from '../ui/ProductPhoto';
 
+const SUPERMART_LOGO_URL = `${import.meta.env.BASE_URL}assets/aistudio/supermartlogo.jpeg`;
+
 type PartnerTab = 'tasks' | 'history' | 'earnings' | 'profile';
 
 export function DeliveryPartnerApp() {
@@ -64,8 +66,12 @@ export function DeliveryPartnerApp() {
     return (
       <div className="flex flex-1 min-h-0 flex-col bg-[#0f2419] text-white">
         <div className="flex flex-1 flex-col justify-center px-5 py-6 overflow-y-auto device-scroll">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-400 text-[#0f2419] shadow-sm">
-            <Bike className="h-6 w-6" />
+          <div className="mx-auto flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-white shadow-sm">
+            <img
+              src={SUPERMART_LOGO_URL}
+              alt="SuperMart logo"
+              className="h-full w-full object-contain p-1"
+            />
           </div>
           <h2 className="mt-3 text-center font-display text-[20px] font-extrabold tracking-tight">
             SuperMart Rider
@@ -191,11 +197,20 @@ export function DeliveryPartnerApp() {
       {/* Dark Emerald Partner Header */}
       <header className="shrink-0 bg-[#0f2419] px-4 py-3 text-white">
         <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
+              <img
+                src={SUPERMART_LOGO_URL}
+                alt="SuperMart logo"
+                className="h-full w-full object-contain p-0.5"
+              />
+            </div>
+            <div className="min-w-0">
             <p className="text-[11px] text-emerald-300 font-mono truncate">
               @{partner.username} · {partner.vehicleNumber}
             </p>
             <h3 className="font-display text-[15px] font-bold truncate">{partner.name}</h3>
+            </div>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             <button

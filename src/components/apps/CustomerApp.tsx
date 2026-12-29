@@ -29,6 +29,8 @@ import { getCategoryName, getCategoryShort, T } from '../../data/i18n';
 import { Order, Product, ShippingMethodId } from '../../types/supermart';
 import { ProductPhoto } from '../ui/ProductPhoto';
 
+const SUPERMART_LOGO_URL = `${import.meta.env.BASE_URL}assets/aistudio/supermartlogo.jpeg`;
+
 /**
  * Resolve local image paths against Vite's deployment base URL.
  * This supports both root hosting and GitHub Pages sub-path hosting.
@@ -42,7 +44,14 @@ const resolveImageSrc = (src?: string) => {
   }
 
   const baseUrl = import.meta.env.BASE_URL || '/';
-  return `${baseUrl.replace(/\/?$/, '/')}${src.replace(/^\/+/, '')}`;
+  const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+
+  // Some image paths already include Vite's BASE_URL. Avoid duplicating it.
+  if (src.startsWith(normalizedBase)) {
+    return src;
+  }
+
+  return `${normalizedBase}${src.replace(/^\.\//, '').replace(/^\/+/, '')}`;
 };
 
 type AppTab = 'home' | 'categories' | 'cart' | 'orders' | 'account';
@@ -236,8 +245,15 @@ export function CustomerApp() {
         ) : (
           <div className="flex items-center justify-between gap-2">
             <button onClick={() => setTab('account')} className="flex min-w-0 items-center gap-2 text-left">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--brand)] text-white">
-                <Store className="h-3.5 w-3.5" />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
+                <img
+                  src={SUPERMART_LOGO_URL}
+                  alt="SuperMart logo"
+                  className="h-full w-full object-contain"
+                  onError={(event) => {
+                    event.currentTarget.style.display = 'none';
+                  }}
+                />
               </span>
               <div className="min-w-0 leading-tight">
                 <div className="font-display text-[13.5px] font-bold tracking-tight text-neutral-900 truncate">
